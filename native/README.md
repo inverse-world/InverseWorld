@@ -1,5 +1,7 @@
 # API-backed harnesses
 
+English · [简体中文](README.zh-CN.md)
+
 Use a profile when the model should work through a CLI and its tools. Each question starts in its own temporary workspace with a separate CLI profile and the question's input files. API usage is billed by your chosen endpoint.
 
 | Profile | Default CLI | Vendor key | Requested effort |
@@ -20,7 +22,7 @@ Check [profiles.py](../bench/profiles.py) for the configured model IDs and regio
 
 ```bash
 # Validate local inputs without installing a CLI or contacting a provider.
-python run.py --model kimi --official --check
+python run.py --model kimi --official --data data/demo --check
 
 # Optional. Prepare the selected CLI in advance, without sending questions.
 python run.py --model kimi --install-only

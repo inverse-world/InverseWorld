@@ -1,5 +1,7 @@
 # WowBench
 
+English · [简体中文](README.zh-CN.md)
+
 **How much hidden physical information can a multimodal model recover from indirect observations?**
 
 A camera records a moving cord, but an obstacle hides part of its path. Can a model infer what lies behind the obstacle from the motion it can see? WowBench studies questions like this across images, audio and video.

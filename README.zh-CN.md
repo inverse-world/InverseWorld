@@ -1,0 +1,121 @@
+# WowBench
+
+[English](README.md) · 简体中文
+
+**多模态模型能从间接观测中恢复多少隐藏的物理信息？**
+
+一根绳子正在摆动，挡板遮住了中间一段。只看露在外面的部分，模型能推断出挡板后面有几根钉子吗？WowBench 通过图像、录音和视频，研究模型能在多大程度上利用人类容易忽略或难以解读的线索。
+
+本仓库包含 **API 评测代码、合成示例和通用离线评分工具**。正式题面、作答素材、参考答案、逐题评分规则和历史结果均单独管理。中文版提供使用说明，正式评测仍使用英文题面。
+
+## 快速开始
+
+安装 Python 3.9 或更高版本，在仓库根目录执行以下命令。完成这一步无需 API Key，也不会调用模型。
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python examples/make_demo.py
+python run.py --backend gateway --data data/demo --check
+```
+
+Windows 用户可在 PowerShell 中用 `.venv\Scripts\Activate.ps1` 激活虚拟环境。示例只需生成一次。检查结果应显示 1 道题、1 张图片，计划评测 3 轮。
+
+### 用 API 试跑一道题
+
+将 [.env.example](.env.example) 复制为 `.env`，填入服务商提供的接口地址、密钥和模型 ID。示例需要支持图片输入的模型。
+
+```dotenv
+WOWBENCH_BASE_URL=https://your-provider.example/v1
+WOWBENCH_API_KEY=
+WOWBENCH_MODEL=
+```
+
+地址要包含服务商要求的版本路径，例如 `/v1`。程序会自动拼接 `/chat/completions`。系统环境变量优先于 `.env`。在交互式终端中，如果没有预先填写密钥，程序会提示你输入，输入内容不会显示。
+
+```bash
+python run.py --backend gateway --data data/demo --trials 1 --out runs/demo
+```
+
+这条命令会将示例题面和图片发给服务商，可能产生费用。作答保存在 `runs/demo/responses.jsonl`。未提供参考答案时，全部作答完成后，`summary.json` 中的状态会变为 `ready_for_scoring`，表示可以开始评分。
+
+## 运行正式评测
+
+将评测输入放在 `data/evaluation/`，也可以用 `--data` 指定其他目录。指定的目录应直接包含以下内容。
+
+```text
+data/evaluation/
+├── version.txt
+├── questions.jsonl
+└── media/
+    └── ...
+```
+
+`version.txt` 记录数据版本，不能为空。`questions.jsonl` 用 UTF-8 编码，每行一道题。`question_id` 是唯一题号，`prompt` 是包含最终作答格式的英文题面，`media` 按作答所需的顺序列出素材的相对路径。下面是合成示例中的一行。
+
+```json
+{"question_id":"demo","prompt":"Which half of the image is blue? End with LEFT or RIGHT.","media":["media/example.png"]}
+```
+
+请将参考答案和评分文件与评测输入分开存放，并确认素材可以发送给所选服务商。
+
+```bash
+# 先离线检查题面和素材，查看将要发送的输入类型
+python run.py --backend gateway --check
+
+# 完成当前尚未跑完的一轮。下一轮继续执行同一条命令
+python run.py --backend gateway --one-round
+```
+
+- **轮次**　默认共评测 3 轮，每轮最多同时处理 3 道题。去掉 `--one-round` 会按顺序完成剩余各轮。如果整个实验只打算跑 1 轮，使用 `--trials 1`。
+- **断点续跑**　每道题成功后立即保存。中断后在同一目录重复执行原命令，已完成的作答会自动跳过。当前轮还有缺失时，程序会在进入下一轮前暂停。可用 `--concurrency 1` 改为逐题运行。
+- **结果目录**　默认保存在 `runs/` 下，目录名包含运行方式、模型和 Harness。可用 `--ids` 选择部分题目。更换题目范围、模型、数据版本或总轮次时，请用 `--out` 指定新的结果目录。
+
+### 选择调用方式
+
+| 调用方式 | 命令 | 使用的配置 |
+| --- | --- | --- |
+| 直接调用 Chat Completions | `python run.py --backend gateway --model MODEL_ID` | `WOWBENCH_BASE_URL` 和 `WOWBENCH_API_KEY` |
+| 默认 Harness 接入官方 API | `python run.py --model kimi --official` | 对应厂商的 API Key |
+| 默认 Harness 接入兼容网关 | `python run.py --model kimi` | 已配置的网关地址和密钥 |
+| 用 Claude Code 运行所选模型 | `python run.py --model kimi --harness cc` | 与默认 Harness 的接口选择规则相同 |
+
+运行 `python run.py --profiles` 查看内置模型配置，运行 `python run.py --help` 查看完整参数。程序识别出内置模型时，默认通过对应的命令行工具运行。如需直接调用 API，请明确指定 `--backend gateway`。
+
+**直接调用 API** 时，程序将题面和有序素材作为一条用户消息发送。ZIP 中的图片和音频按压缩包内的顺序展开。视频默认以 `video_url` 发送。如果接口要求抽帧，`--video frames-audio --fps 1` 会每秒抽取一帧并附上第一条音轨，`--video frames` 则只发送画面。抽帧会改变模型看到的内容，程序会记录处理方式。直调模式接收文本回答，不执行本地工具，也不回收模型生成的文件。
+
+**通过 Harness 调用 API** 时，命令行工具可以在一道题内多次调用模型，每次调用都可能计费。请参阅[中文版 Harness 配置说明](native/README.zh-CN.md)，了解各厂商的密钥、模型 ID 和平台限制。`--check` 只检查本地输入，正式评测前请用少量题目确认服务商支持所需的模态、推理强度和工具。
+
+## 保存结果与离线评分
+
+每次评测都会生成 `config.json`、`inputs.json`、`responses.jsonl` 和 `summary.json`。每条作答由题号 `question_id` 和轮次 `trial` 共同标识。失败的调用会记入 `errors.jsonl`。结果可能包含题面、模型回答和服务商信息，请妥善保管。
+
+如需打包结果，请在**全部作答完成后、评分前**执行以下命令。程序会在本地 `submissions/` 下生成 ZIP，不会自动上传。以下命令使用前面生成的示例目录。
+
+```bash
+python submit.py runs/demo --data data/demo
+```
+
+使用合成示例的参考答案进行离线评分，再导出汇总表，全程无需调用模型。
+
+```bash
+python run.py --score runs/demo --data data/demo-scoring
+python collect.py runs/demo --out runs/main.csv
+```
+
+[示例生成脚本](examples/make_demo.py) 展示了参考答案和评分规则的文件格式。通用评分工具支持精确匹配、别名、数值容差、文本相似度、JSON 字段加权和人工复核。首次复核时，将 `pending.csv` 复制为 `reviews.csv`，在 `score` 列填入 0 到 1 之间的分数，再次执行 `--score`。补充复核时保留已有记录。涉及专用规则的正式题目需要配套的评分程序。
+
+`collect.py` 可合并多个已完成评分的结果目录。请确保题目及输入、数据版本、评分规则版本和总轮次一致。下表中的指标均以百分比表示，满分指单次作答得分为 1。
+
+| 指标 | 含义 |
+| --- | --- |
+| Avg. Score | 每题先计算各轮的平均得分，再对所有题取平均，计入部分得分 |
+| Pass@1 | 所有轮次的作答中，获得满分的比例 |
+| Pass@k | 全部题目中，k 轮里至少有一轮获得满分的题目比例 |
+| k/k Success | 全部题目中，k 轮均获得满分的题目比例 |
+| Easy / Medium / Hard | 在各难度组内分别计算的 Pass@1 |
+
+## 开发与测试
+
+运行 `python -m unittest discover -v` 可测试模拟 API、断点续跑、媒体处理、命令行适配和离线评分。测试使用合成数据，无需真实密钥。

@@ -101,6 +101,7 @@ def load_env(path=Path(".env")):
         if not sep or not re.fullmatch(r"[A-Z][A-Z0-9_]*", name.strip()):
             raise ValueError("Invalid .env line. Use NAME=value")
         if name.strip().startswith("WOWBENCH_") or name.strip() in {
+            "HF_TOKEN",
             "GEMINI_API_KEY",
             "KIMI_MODEL_API_KEY",
             "DASHSCOPE_API_KEY",

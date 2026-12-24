@@ -22,11 +22,12 @@ from bench.common import (
     write_json,
     write_jsonl,
 )
+from bench.dataset import download
 from bench.gateway import Gateway
 from bench.install import resolve
 from bench.media import prepare
 from bench.native import Native, image_task, inspect_image
-from bench.options import arguments, configure, secret
+from bench.options import DEFAULT_DATA, arguments, configure, secret
 from bench.profiles import HARNESSES, MODELS, result_name
 from bench.score import summarize
 
@@ -379,6 +380,9 @@ def output_folder(cfg):
 
 def main(argv=None):
     args = arguments(argv)
+    if args.download_only:
+        download(args.data, args.hf_revision)
+        return 0
     if args.profiles:
         print("Model / API ID / default harness / maximum requested effort")
         for name, m in MODELS.items():
@@ -408,9 +412,12 @@ def main(argv=None):
             client.close()
         return 0
     if not (args.data / "questions.jsonl").is_file():
-        raise ValueError(
-            f"No questions.jsonl under {args.data}. Pass --data or see README.md for the demo."
-        )
+        if args.check or args.data != DEFAULT_DATA:
+            raise ValueError(
+                f"No questions.jsonl under {args.data}. Run 'python run.py --download-only' "
+                "first, or pass --data with a local input directory."
+            )
+        download(args.data)
     qs = read_questions(args.data, args.ids)
     cfg["question_ids"] = list(qs)
     cfg["dataset_version"] = (args.data / "version.txt").read_text(encoding="utf-8").strip()

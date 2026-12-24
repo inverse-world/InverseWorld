@@ -42,7 +42,24 @@ python run.py --backend gateway --data data/demo --trials 1 --out runs/demo
 
 ## 运行正式评测
 
-将评测输入放在 `data/evaluation/`，也可以用 `--data` 指定其他目录。指定的目录应直接包含以下内容。
+### 获取评测数据
+
+程序默认读取 [CongminZ/WowBench](https://huggingface.co/datasets/CongminZ/WowBench)。首次正式评测时，如果 `data/evaluation/` 不存在或为空，程序会自动下载题面和素材。之后运行或断点续跑时，直接复用本地数据。
+
+**访问权限**　数据上传到 Hugging Face 后才能下载。仓库为私有时，需要使用已获读取权限的账号。执行一次 `hf auth login`，或者在环境变量或本地 `.env` 中填写 `HF_TOKEN`。它用于下载题库，调用模型仍使用服务商的 API Key。请妥善保管两种密钥。
+
+如果想先准备数据、检查输入，执行以下命令即可。整个过程不会启动 Harness，也不会调用模型。
+
+```bash
+python run.py --download-only
+python run.py --backend gateway --check
+```
+
+`--check` 始终离线运行。数据暂未上线时，可直接使用已有的本地评测包。如果需要复现某个版本，用 `python run.py --download-only --hf-revision TAG_OR_COMMIT --data data/pinned` 将指定标签或提交对应的数据下载到空目录，再为评测命令加上 `--data data/pinned`。下载程序不会覆盖已有文件。
+
+### 本地目录结构
+
+也可以自行将评测输入放在 `data/evaluation/`，或用 `--data` 指定其他本地目录。指定的目录应直接包含以下内容。
 
 ```text
 data/evaluation/
@@ -61,9 +78,6 @@ data/evaluation/
 请将参考答案和评分文件与评测输入分开存放，并确认素材可以发送给所选服务商。
 
 ```bash
-# 先离线检查题面和素材，查看将要发送的输入类型
-python run.py --backend gateway --check
-
 # 完成当前尚未跑完的一轮。下一轮继续执行同一条命令
 python run.py --backend gateway --one-round
 ```

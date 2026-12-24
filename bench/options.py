@@ -94,7 +94,15 @@ def arguments(argv):
         "--retries", type=int, default=2, help="Additional attempts on transient transport errors"
     )
     p.add_argument("--timeout", type=float, help="Optional HTTP timeout in seconds")
+    p.add_argument(
+        "--hf-revision", help="Hugging Face tag or commit for --download-only into an empty folder"
+    )
     group = p.add_mutually_exclusive_group()
+    group.add_argument(
+        "--download-only",
+        action="store_true",
+        help="Download WowBench inputs without starting a model",
+    )
     group.add_argument(
         "--check", action="store_true", help="Offline input validation, no credentials required"
     )
@@ -114,6 +122,11 @@ def arguments(argv):
     )
     args = p.parse_args(argv)
 
+    if args.hf_revision and not args.download_only:
+        p.error("Use --hf-revision with --download-only, then run against the local copy.")
+    if args.download_only:
+        load_env()
+        return args
     if args.score or args.profiles:
         return args
     if (

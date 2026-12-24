@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import tempfile
 import unittest
 import zipfile
@@ -46,6 +47,40 @@ class TestAPI(unittest.TestCase):
                 args = arguments(["--model", *flags])
                 self.assertEqual(secret(args), expected)
                 self.assertNotIn(expected, json.dumps(configure(args)))
+
+    def test_first_run_downloads_inputs_once_and_resumes_offline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            old = Path.cwd()
+            try:
+                os.chdir(directory)
+                make_demo(Path("source"))
+
+                def fetch(folder, revision):
+                    shutil.copytree("source/demo", folder)
+                    (folder / "media/extra.png").write_bytes(b"unused")
+
+                with (
+                    patch("bench.dataset._fetch", side_effect=fetch) as hub,
+                    mock_api(iter(["RIGHT"]), []) as url,
+                ):
+                    args = [
+                        "--backend",
+                        "gateway",
+                        "--model",
+                        "fixture",
+                        "--trials",
+                        "1",
+                        "--base-url",
+                        url,
+                        "--out",
+                        "runs/demo",
+                    ]
+                    self.assertEqual(run.main(args), 0)
+                    self.assertEqual(run.main(args), 0)
+                    self.assertFalse(Path("data/evaluation/media/extra.png").exists())
+                    hub.assert_called_once()
+            finally:
+                os.chdir(old)
 
     def test_submit_then_grade_without_extra_requests(self):
         with tempfile.TemporaryDirectory() as directory:

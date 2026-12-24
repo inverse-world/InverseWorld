@@ -42,7 +42,24 @@ This command sends the demo prompt and image to your provider and may incur char
 
 ## Run a dataset
 
-Place the input package in `data/evaluation/` or pass its directory with `--data`.
+### Get the evaluation data
+
+The default dataset is [CongminZ/WowBench](https://huggingface.co/datasets/CongminZ/WowBench). The first evaluation downloads the inputs to `data/evaluation/` if that directory is missing or empty. Subsequent runs reuse the local copy, including when resuming an interrupted evaluation.
+
+**Access.** The data must be available on the Hub before the first download. While the repository is private, you need an account with read access. Run `hf auth login` once, or set `HF_TOKEN` in your environment or local `.env`. This is separate from your model provider's API key. Keep both credentials private.
+
+To prepare the data without starting a harness or calling a model, run
+
+```bash
+python run.py --download-only
+python run.py --backend gateway --check
+```
+
+`--check` stays offline. If the data is unavailable on the Hub, use an existing local package. To reproduce a particular Hub revision, download it into an empty directory with `python run.py --download-only --hf-revision TAG_OR_COMMIT --data data/pinned`, then add `--data data/pinned` to your evaluation command. Existing files are never updated in place.
+
+### Local input format
+
+You can place the input package in `data/evaluation/` yourself or pass a different local folder with `--data`.
 
 ```text
 data/evaluation/
@@ -61,9 +78,6 @@ Use a nonempty version string and one UTF-8 JSON object per line. Each question 
 Keep references and grading files outside the input package. Use only data you have permission to send to the selected provider.
 
 ```bash
-# Inspect the payload types locally.
-python run.py --backend gateway --check
-
 # Complete the next unfinished round. Repeat for each subsequent round.
 python run.py --backend gateway --one-round
 ```

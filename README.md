@@ -1,0 +1,119 @@
+# WowBench
+
+**How much hidden physical information can a multimodal model recover from indirect observations?**
+
+A camera records a moving cord, but an obstacle hides part of its path. Can a model infer what lies behind the obstacle from the motion it can see? WowBench studies questions like this across images, audio and video.
+
+This repository contains the **API evaluation runner**, a synthetic example and general-purpose offline scoring tools. The benchmark questions, media, reference answers, task-specific grading rules and previous runs are distributed separately.
+
+## Quick start
+
+Use Python 3.9 or later. Run these commands from the repository root.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python examples/make_demo.py
+python run.py --backend gateway --data data/demo --check
+```
+
+On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell. Generate the demo once. The preflight should report one question, one image and three planned rounds. It makes no API calls.
+
+### Run one question via Chat Completions
+
+Copy [.env.example](.env.example) to `.env` and fill in these three values. The model must support image input for this demo.
+
+```dotenv
+WOWBENCH_BASE_URL=https://your-provider.example/v1
+WOWBENCH_API_KEY=
+WOWBENCH_MODEL=
+```
+
+Use the API root, including its version suffix. The runner adds `/chat/completions`. Environment variables take precedence over `.env`. If the key is missing in an interactive terminal, the runner prompts for it privately.
+
+```bash
+python run.py --backend gateway --data data/demo --trials 1 --out runs/demo
+```
+
+This command sends the demo prompt and image to your provider and may incur charges. Check `runs/demo/responses.jsonl` for the answer. A completed run without references has status `ready_for_scoring`.
+
+## Run a dataset
+
+Place the input package in `data/evaluation/` or pass its directory with `--data`.
+
+```text
+data/evaluation/
+├── version.txt
+├── questions.jsonl
+└── media/
+    └── ...
+```
+
+Use a nonempty version string and one UTF-8 JSON object per line. Each question needs a unique ID, an English prompt including the final answer format, and an ordered list of relative media paths. For example, the demo uses
+
+```json
+{"question_id":"demo","prompt":"Which half of the image is blue? End with LEFT or RIGHT.","media":["media/example.png"]}
+```
+
+Keep references and grading files outside the input package. Use only data you have permission to send to the selected provider.
+
+```bash
+# Inspect the payload types locally.
+python run.py --backend gateway --check
+
+# Complete the next unfinished round. Repeat for each subsequent round.
+python run.py --backend gateway --one-round
+```
+
+- The default plan is three full rounds with up to three independent questions in flight. Omit `--one-round` to run all remaining rounds in sequence. Use `--trials 1` for a separate single-round experiment.
+- Rerun the same command to resume. Successful responses are saved after each question. The runner pauses before the next round if any answers are missing. Lower `--concurrency` to reduce simultaneous requests.
+- Use `--ids` to select questions and `--out` to choose a new folder for a different selection, model, input version or trial count. The default folder name under `runs/` includes the backend, model and harness.
+
+### Choose the API route
+
+| Route | Command | API credentials |
+| --- | --- | --- |
+| Direct Chat Completions | `python run.py --backend gateway --model MODEL_ID` | `WOWBENCH_BASE_URL` and `WOWBENCH_API_KEY` |
+| Model's default CLI with the vendor API | `python run.py --model kimi --official` | Matching vendor key in `.env` |
+| Model's default CLI with a compatible gateway | `python run.py --model kimi` | Gateway URL and key |
+| Claude Code with a selected model | `python run.py --model kimi --harness cc` | Same routing rules as the default CLI |
+
+Run `python run.py --profiles` for the configured models and `python run.py --help` for the full option list. Recognized model profiles select an API-backed CLI by default. Use `--backend gateway` to send a direct request even when a model ID matches a profile.
+
+**Direct API.** The runner sends a single user message with the prompt and media in order. ZIP files expand into image and audio parts in archive order. Video defaults to `video_url`. If needed, use `--video frames-audio --fps 1` for sampled frames and the first audio track, or `--video frames` for silent frames. Sampling changes the observation and is recorded in the run. The direct route collects text responses. It cannot execute local tools or return generated files.
+
+**API-backed CLI.** See [Harness setup](native/README.md) for vendor keys, model IDs and platform limits. CLIs can make many billable requests per question. Preflight checks local inputs only. Confirm that your endpoint accepts the model, modalities, reasoning settings and tools before running a full dataset.
+
+## Save and score
+
+Each run contains `config.json`, `inputs.json`, `responses.jsonl` and `summary.json`. Responses are indexed by `question_id` and `trial`. Failed attempts go to `errors.jsonl` when applicable. Keep run files private because they can include prompts, predictions and provider metadata.
+
+To prepare a result ZIP **before scoring**, run the following command. It writes to `submissions/` locally and does not upload anything.
+
+```bash
+python submit.py runs/demo --data data/demo
+```
+
+To grade the demo and export a report without further API calls, run
+
+```bash
+python run.py --score runs/demo --data data/demo-scoring
+python collect.py runs/demo --out runs/main.csv
+```
+
+The [demo generator](examples/make_demo.py) shows the separate reference format. The generic scorer supports exact answers, aliases, numeric tolerance, text similarity, weighted JSON fields and manual review. For manual items, copy `pending.csv` to `reviews.csv`, fill in scores from 0 to 1, and rerun `--score`. Preserve previous reviews when adding new ones. Benchmark-specific rules require their matching scorer.
+
+`collect.py` accepts multiple completed run directories with comparable inputs, rubric versions and trial counts. All metrics are percentages.
+
+| Metric | Definition |
+| --- | --- |
+| Avg. Score | Mean per-question score across trials, including partial credit |
+| Pass@1 | Fraction of all responses receiving full credit |
+| Pass@k | Fraction of questions receiving full credit at least once in k trials |
+| k/k Success | Fraction of questions receiving full credit in every trial |
+| Easy / Medium / Hard | Pass@1 within each difficulty group |
+
+## Development
+
+Run `python -m unittest discover -v` to exercise the local API stub, resume behavior, media handling, CLI adapters and offline grading. Tests use synthetic data and require no provider credentials.

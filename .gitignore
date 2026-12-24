@@ -1,0 +1,47 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+API_KEY*
+gemini_api*
+*.pem
+*.key
+*credentials*.json
+settings.local.json
+
+# Datasets, answer keys and generated outputs
+data/
+private/
+runs/
+work/
+outputs/
+submissions/
+dist/
+*.zip
+*.jsonl
+*.csv
+*.log
+inputs.json
+config.json
+rules.json
+summary.json
+*.mp4
+*.mov
+*.wav
+*.m4a
+*.mp3
+
+# Python and local tools
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.ruff_cache/
+.harness/
+node_modules/
+.DS_Store
+.idea/
+.vscode/

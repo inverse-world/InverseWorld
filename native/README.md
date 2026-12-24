@@ -16,7 +16,7 @@ Use a profile when the model should work through a CLI and its tools. Each quest
 
 ## Select a route
 
-Use `--official` for the configured vendor endpoint. Without that flag, a configured `WOWBENCH_BASE_URL` selects your gateway and `WOWBENCH_API_KEY`. With no gateway URL the vendor route is the default. Gemini always uses its vendor API.
+Use `--official` for the configured vendor endpoint. Without that flag, a configured `INVERSEWORLD_BASE_URL` selects your gateway and `INVERSEWORLD_API_KEY`. With no gateway URL the vendor route is the default. Gemini always uses its vendor API.
 
 Check [profiles.py](../bench/profiles.py) for the configured model IDs and regional endpoints. For example, the DeepSeek vendor route uses the `deepseek-flash` alias. Pass `--model-id` for the exact model snapshot your service exposes. Inspect the returned model IDs before combining results.
 

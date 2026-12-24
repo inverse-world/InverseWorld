@@ -1,10 +1,10 @@
-# WowBench
+# InverseWorld
 
 English · [简体中文](README.zh-CN.md)
 
 **How much hidden physical information can a multimodal model recover from indirect observations?**
 
-A camera records a moving cord, but an obstacle hides part of its path. Can a model infer what lies behind the obstacle from the motion it can see? WowBench studies questions like this across images, audio and video.
+A camera records a moving cord, but an obstacle hides part of its path. Can a model infer what lies behind the obstacle from the motion it can see? InverseWorld studies questions like this across images, audio and video.
 
 This repository contains the **API evaluation runner**, a synthetic example and general-purpose offline scoring tools. The benchmark questions, media, reference answers, task-specific grading rules and previous runs are distributed separately.
 
@@ -27,10 +27,12 @@ On Windows, activate the environment with `.venv\Scripts\Activate.ps1` in PowerS
 Copy [.env.example](.env.example) to `.env` and fill in these three values. The model must support image input for this demo.
 
 ```dotenv
-WOWBENCH_BASE_URL=https://your-provider.example/v1
-WOWBENCH_API_KEY=
-WOWBENCH_MODEL=
+INVERSEWORLD_BASE_URL=https://your-provider.example/v1
+INVERSEWORLD_API_KEY=
+INVERSEWORLD_MODEL=
 ```
+
+Existing `WOWBENCH_*` settings remain supported. Use `INVERSEWORLD_*` for new configurations.
 
 Use the API root, including its version suffix. The runner adds `/chat/completions`. Environment variables take precedence over `.env`. If the key is missing in an interactive terminal, the runner prompts for it privately.
 
@@ -44,7 +46,7 @@ This command sends the demo prompt and image to your provider and may incur char
 
 ### Get the evaluation data
 
-The default dataset is [CongminZ/WowBench](https://huggingface.co/datasets/CongminZ/WowBench). The first evaluation downloads the inputs to `data/evaluation/` if that directory is missing or empty. Subsequent runs reuse the local copy, including when resuming an interrupted evaluation.
+The default dataset is [CongminZ/InverseWorld](https://huggingface.co/datasets/CongminZ/InverseWorld). The first evaluation downloads the inputs to `data/evaluation/` if that directory is missing or empty. Subsequent runs reuse the local copy, including when resuming an interrupted evaluation.
 
 **Access.** The data must be available on the Hub before the first download. While the repository is private, you need an account with read access. Run `hf auth login` once, or set `HF_TOKEN` in your environment or local `.env`. This is separate from your model provider's API key. Keep both credentials private.
 
@@ -90,7 +92,7 @@ python run.py --backend gateway --one-round
 
 | Route | Command | API credentials |
 | --- | --- | --- |
-| Direct Chat Completions | `python run.py --backend gateway --model MODEL_ID` | `WOWBENCH_BASE_URL` and `WOWBENCH_API_KEY` |
+| Direct Chat Completions | `python run.py --backend gateway --model MODEL_ID` | `INVERSEWORLD_BASE_URL` and `INVERSEWORLD_API_KEY` |
 | Model's default CLI with the vendor API | `python run.py --model kimi --official` | Matching vendor key in `.env` |
 | Model's default CLI with a compatible gateway | `python run.py --model kimi` | Gateway URL and key |
 | Claude Code with a selected model | `python run.py --model kimi --harness cc` | Same routing rules as the default CLI |

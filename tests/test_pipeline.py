@@ -59,7 +59,7 @@ def mock_api(responses, calls):
             with (
                 patch.dict(
                     os.environ,
-                    {"WOWBENCH_API_KEY": "loopback-fixture-key", "NO_PROXY": "*", "no_proxy": "*"},
+                    {"INVERSEWORLD_API_KEY": "loopback-fixture-key", "NO_PROXY": "*", "no_proxy": "*"},
                 ),
                 patch("bench.options.load_env"),
             ):

@@ -1,1 +1,1 @@
-"""API evaluation and offline scoring for WowBench."""
+"""API evaluation and offline scoring for InverseWorld."""

@@ -1,10 +1,10 @@
-# WowBench
+# InverseWorld
 
 [English](README.md) · 简体中文
 
 **多模态模型能从间接观测中恢复多少隐藏的物理信息？**
 
-一根绳子正在摆动，挡板遮住了中间一段。只看露在外面的部分，模型能推断出挡板后面有几根钉子吗？WowBench 通过图像、录音和视频，研究模型能在多大程度上利用人类容易忽略或难以解读的线索。
+一根绳子正在摆动，挡板遮住了中间一段。只看露在外面的部分，模型能推断出挡板后面有几根钉子吗？InverseWorld 通过图像、录音和视频，研究模型能在多大程度上利用人类容易忽略或难以解读的线索。
 
 本仓库包含 **API 评测代码、合成示例和通用离线评分工具**。正式题面、作答素材、参考答案、逐题评分规则和历史结果均单独管理。中文版提供使用说明，正式评测仍使用英文题面。
 
@@ -27,10 +27,12 @@ Windows 用户可在 PowerShell 中用 `.venv\Scripts\Activate.ps1` 激活虚拟
 将 [.env.example](.env.example) 复制为 `.env`，填入服务商提供的接口地址、密钥和模型 ID。示例需要支持图片输入的模型。
 
 ```dotenv
-WOWBENCH_BASE_URL=https://your-provider.example/v1
-WOWBENCH_API_KEY=
-WOWBENCH_MODEL=
+INVERSEWORLD_BASE_URL=https://your-provider.example/v1
+INVERSEWORLD_API_KEY=
+INVERSEWORLD_MODEL=
 ```
+
+旧版 `WOWBENCH_*` 配置仍然可用。新配置建议使用 `INVERSEWORLD_*` 前缀。
 
 地址要包含服务商要求的版本路径，例如 `/v1`。程序会自动拼接 `/chat/completions`。系统环境变量优先于 `.env`。在交互式终端中，如果没有预先填写密钥，程序会提示你输入，输入内容不会显示。
 
@@ -44,7 +46,7 @@ python run.py --backend gateway --data data/demo --trials 1 --out runs/demo
 
 ### 获取评测数据
 
-程序默认读取 [CongminZ/WowBench](https://huggingface.co/datasets/CongminZ/WowBench)。首次正式评测时，如果 `data/evaluation/` 不存在或为空，程序会自动下载题面和素材。之后运行或断点续跑时，直接复用本地数据。
+程序默认读取 [CongminZ/InverseWorld](https://huggingface.co/datasets/CongminZ/InverseWorld)。首次正式评测时，如果 `data/evaluation/` 不存在或为空，程序会自动下载题面和素材。之后运行或断点续跑时，直接复用本地数据。
 
 **访问权限**　数据上传到 Hugging Face 后才能下载。仓库为私有时，需要使用已获读取权限的账号。执行一次 `hf auth login`，或者在环境变量或本地 `.env` 中填写 `HF_TOKEN`。它用于下载题库，调用模型仍使用服务商的 API Key。请妥善保管两种密钥。
 
@@ -90,7 +92,7 @@ python run.py --backend gateway --one-round
 
 | 调用方式 | 命令 | 使用的配置 |
 | --- | --- | --- |
-| 直接调用 Chat Completions | `python run.py --backend gateway --model MODEL_ID` | `WOWBENCH_BASE_URL` 和 `WOWBENCH_API_KEY` |
+| 直接调用 Chat Completions | `python run.py --backend gateway --model MODEL_ID` | `INVERSEWORLD_BASE_URL` 和 `INVERSEWORLD_API_KEY` |
 | 默认 Harness 接入官方 API | `python run.py --model kimi --official` | 对应厂商的 API Key |
 | 默认 Harness 接入兼容网关 | `python run.py --model kimi` | 已配置的网关地址和密钥 |
 | 用 Claude Code 运行所选模型 | `python run.py --model kimi --harness cc` | 与默认 Harness 的接口选择规则相同 |

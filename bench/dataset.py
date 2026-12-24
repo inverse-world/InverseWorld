@@ -1,11 +1,11 @@
-"""Fetch a complete set of WowBench inputs before starting a model or CLI."""
+"""Fetch a complete set of InverseWorld inputs before starting a model or CLI."""
 
 import tempfile
 from pathlib import Path
 
 from .common import read_questions
 
-DATASET_ID = "CongminZ/WowBench"
+DATASET_ID = "CongminZ/InverseWorld"
 
 
 def _fetch(folder, revision):
@@ -58,7 +58,7 @@ def download(root, revision=None):
         return
 
     root.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=root.parent, prefix=".wowbench-") as tmp:
+    with tempfile.TemporaryDirectory(dir=root.parent, prefix=".inverseworld-") as tmp:
         source, ready = Path(tmp) / "snapshot", Path(tmp) / "inputs"
         _fetch(source, revision)
         version, questions = _validate(source)

@@ -289,7 +289,7 @@ def version_of(command):
 
 def cache_root():
     return Path(
-        os.getenv("WOWBENCH_TOOLS_DIR") or Path(__file__).resolve().parents[1] / ".harness"
+        os.getenv("INVERSEWORLD_TOOLS_DIR") or Path(__file__).resolve().parents[1] / ".harness"
     ).resolve()
 
 

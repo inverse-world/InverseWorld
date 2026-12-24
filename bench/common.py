@@ -92,15 +92,26 @@ def input_manifest(root, questions):
 
 
 def load_env(path=Path(".env")):
+    # Keep previous installations working. Environment settings outrank .env.
+    legacy = "WOWBENCH_"
+    prefix = "INVERSEWORLD_"
+    for name, value in list(os.environ.items()):
+        if name.startswith(legacy):
+            os.environ.setdefault(prefix + name[len(legacy) :], value)
     if not path.is_file():
         return
+    previous = {}
     for line in path.read_text(encoding="utf-8-sig").splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         name, sep, value = line.partition("=")
         if not sep or not re.fullmatch(r"[A-Z][A-Z0-9_]*", name.strip()):
             raise ValueError("Invalid .env line. Use NAME=value")
-        if name.strip().startswith("WOWBENCH_") or name.strip() in {
+        name = name.strip()
+        value = value.strip().strip("'\"")
+        if name.startswith(legacy):
+            previous[prefix + name[len(legacy) :]] = value
+        elif name.startswith(prefix) or name in {
             "HF_TOKEN",
             "GEMINI_API_KEY",
             "KIMI_MODEL_API_KEY",
@@ -110,7 +121,9 @@ def load_env(path=Path(".env")):
             "ZCODE_API_KEY",
             "TOKENHUB_API_KEY",
         }:
-            os.environ.setdefault(name.strip(), value.strip().strip("'\""))
+            os.environ.setdefault(name, value)
+    for name, value in previous.items():
+        os.environ.setdefault(name, value)
 
 
 def endpoint(url):

@@ -16,7 +16,7 @@
 
 ## 选择接口
 
-使用 `--official` 可指定厂商官方 API。省略该参数时，如果设置了 `WOWBENCH_BASE_URL`，程序会使用该网关及 `WOWBENCH_API_KEY`。如果没有设置网关地址，程序默认使用厂商接口。Gemini 始终使用官方 API。
+使用 `--official` 可指定厂商官方 API。省略该参数时，如果设置了 `INVERSEWORLD_BASE_URL`，程序会使用该网关及 `INVERSEWORLD_API_KEY`。如果没有设置网关地址，程序默认使用厂商接口。Gemini 始终使用官方 API。
 
 [profiles.py](../bench/profiles.py) 列出了内置的模型 ID 和各地区接口地址。例如，DeepSeek 官方接口默认使用 `deepseek-flash` 别名。若需指定模型版本，可用 `--model-id` 传入服务商提供的准确 ID。合并评测结果前，请核对服务商实际返回的模型 ID。
 

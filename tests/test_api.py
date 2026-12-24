@@ -33,8 +33,8 @@ class TestAPI(unittest.TestCase):
 
     def test_native_key_selection(self):
         env = {
-            "WOWBENCH_API_KEY": "test-gateway",
-            "WOWBENCH_BASE_URL": "https://gateway.example/v1",
+            "INVERSEWORLD_API_KEY": "test-gateway",
+            "INVERSEWORLD_BASE_URL": "https://gateway.example/v1",
             "GEMINI_API_KEY": "test-google",
             "DASHSCOPE_API_KEY": "test-provider",
         }

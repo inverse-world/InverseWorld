@@ -101,7 +101,7 @@ def arguments(argv):
     group.add_argument(
         "--download-only",
         action="store_true",
-        help="Download WowBench inputs without starting a model",
+        help="Download InverseWorld inputs without starting a model",
     )
     group.add_argument(
         "--check", action="store_true", help="Offline input validation, no credentials required"
@@ -145,9 +145,9 @@ def arguments(argv):
         args.backend = "gateway"
     elif not args.model:
         if args.backend != "gateway":
-            args.model = os.getenv("WOWBENCH_PROFILE") or None
+            args.model = os.getenv("INVERSEWORLD_PROFILE") or None
         if not args.model and args.backend != "native":
-            args.model = os.getenv("WOWBENCH_MODEL") or None
+            args.model = os.getenv("INVERSEWORLD_MODEL") or None
             if args.model:
                 args.backend = "gateway"
         if (
@@ -174,9 +174,9 @@ def arguments(argv):
             or args.image
         ):
             p.error("Harness, vendor route and installation options require --backend native")
-        route = args.base_url or os.getenv("WOWBENCH_BASE_URL")
+        route = args.base_url or os.getenv("INVERSEWORLD_BASE_URL")
         if not route and not args.check:
-            p.error("Set WOWBENCH_BASE_URL or pass --base-url for the gateway")
+            p.error("Set INVERSEWORLD_BASE_URL or pass --base-url for the gateway")
         args.base_url = endpoint(route) if route else None
         return args
 
@@ -191,11 +191,11 @@ def arguments(argv):
     args.docker = bool(args.docker or args.image)
     if (args.official or selected == "gemini") and args.base_url:
         p.error("Vendor routes do not accept --base-url")
-    route = args.base_url or os.getenv("WOWBENCH_BASE_URL")
+    route = args.base_url or os.getenv("INVERSEWORLD_BASE_URL")
     args.official = args.official or selected == "gemini" or not route
     args.base_url = None if args.official else endpoint(route)
     if not args.official and not args.model_id:
-        args.model_id = os.getenv(f"WOWBENCH_{selected.upper()}_MODEL") or None
+        args.model_id = os.getenv(f"INVERSEWORLD_{selected.upper()}_MODEL") or None
     if args.model_id:
         other = model_key(args.model_id)
         if other and other != selected:
@@ -209,7 +209,7 @@ def arguments(argv):
     args.effort = provider.max_effort
     choices = harness_choices(selected)
     default = provider.default_harness
-    requested = (args.harness or os.getenv("WOWBENCH_HARNESS") or "").strip().lower()
+    requested = (args.harness or os.getenv("INVERSEWORLD_HARNESS") or "").strip().lower()
     if not requested and interactive and len(choices) > 1:
         args.harness = choose(
             choices, f"Select harness [Enter = {HARNESSES[default].label}]: ", default
@@ -299,7 +299,7 @@ def configure(args):
 
 
 def secret(args):
-    var = "WOWBENCH_API_KEY"
+    var = "INVERSEWORLD_API_KEY"
     if args.backend == "native" and not args.base_url:
         var = MODELS[args.model].official_key
     key = os.getenv(var, "").strip()

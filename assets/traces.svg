@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 344" width="1200" height="344" role="img" aria-labelledby="title desc">
+<title id="title">InverseWorld · Two indirect observations</title>
+<desc id="desc">Light from an unseen film falls across a curtain. Beside it, a pendulum traces two joined circular arcs. One of three marked sites holds a peg. Both scenes are synthetic illustrations.</desc>
+<defs>
+  <linearGradient id="fabric" x2="0" y2="1">
+    <stop stop-color="#12172b"/><stop offset=".6" stop-color="#28223b"/><stop offset="1" stop-color="#111c2e"/>
+  </linearGradient>
+  <radialGradient id="cool" cx=".75" cy=".56" r=".66">
+    <stop stop-color="#a4e3ec"/><stop offset=".5" stop-color="#4d7ab3"/><stop offset="1" stop-color="#182d58" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="warm" cx=".27" cy=".43" r=".64">
+    <stop stop-color="#fff1bd"/><stop offset=".33" stop-color="#ffae80"/><stop offset=".65" stop-color="#c76481" stop-opacity=".86"/><stop offset="1" stop-color="#673951" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="fold">
+    <stop stop-color="#080e20" stop-opacity=".68"/><stop offset=".17" stop-color="#101322" stop-opacity=".26"/><stop offset=".31" stop-color="#25172c" stop-opacity=".08"/><stop offset=".39" stop-color="#fff2e5" stop-opacity=".18"/><stop offset=".44" stop-color="#fff7ee" stop-opacity=".24"/><stop offset=".475" stop-color="#f8f1ea" stop-opacity=".18"/><stop offset=".53" stop-color="#371c38" stop-opacity=".07"/><stop offset=".67" stop-color="#120e22" stop-opacity=".58"/><stop offset=".8" stop-color="#060917" stop-opacity=".9"/><stop offset=".89" stop-color="#050814" stop-opacity=".95"/><stop offset="1" stop-color="#080e20" stop-opacity=".68"/>
+  </linearGradient>
+  <linearGradient id="shade" x2="0" y2="1">
+    <stop stop-color="#0b1221" stop-opacity=".38"/><stop offset=".33" stop-color="#0b1221" stop-opacity="0"/><stop offset=".58" stop-color="#0b1221" stop-opacity=".08"/><stop offset=".83" stop-color="#0b1221" stop-opacity=".83"/><stop offset="1" stop-color="#0b1221"/>
+  </linearGradient>
+  <linearGradient id="spectrum">
+    <stop stop-color="#f8a099"/><stop offset=".33" stop-color="#ffdcac"/><stop offset=".6" stop-color="#eeb7cf"/><stop offset="1" stop-color="#97e0ff"/>
+  </linearGradient>
+  <radialGradient id="blueprint" cx=".5" cy=".4" r=".69">
+    <stop stop-color="#263951"/><stop offset="1" stop-color="#101b2e"/>
+  </radialGradient>
+  <radialGradient id="ball" cx=".34" cy=".23" r=".78">
+    <stop stop-color="#ffe2c2"/><stop offset=".32" stop-color="#ffac91"/><stop offset=".76" stop-color="#fb786e"/><stop offset="1" stop-color="#cb4359"/>
+  </radialGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse" x="28" y="11">
+    <path d="M0 32V0H32" stroke="#a8caef" stroke-opacity=".17" fill="none"/>
+  </pattern>
+  <clipPath id="left"><rect width="594" height="344" rx="16"/></clipPath>
+</defs>
+<style>
+@keyframes swing {
+  0% { transform:translate(708.85px,172.27px) }
+  2.38% { transform:translate(709.16px,172.79px) }
+  4.76% { transform:translate(710.25px,174.58px) }
+  7.14% { transform:translate(712px,177.37px) }
+  9.52% { transform:translate(714.27px,180.89px) }
+  11.9% { transform:translate(717.28px,185.37px) }
+  14.29% { transform:translate(721.09px,190.74px) }
+  16.67% { transform:translate(725.77px,196.97px) }
+  19.05% { transform:translate(731.22px,203.73px) }
+  21.43% { transform:translate(737.69px,211.2px) }
+  23.81% { transform:translate(745.09px,219.04px) }
+  26.19% { transform:translate(753.47px,227.18px) }
+  28.57% { transform:translate(763.14px,235.68px) }
+  30.95% { transform:translate(773.71px,244.03px) }
+  33.33% { transform:translate(785.47px,252.31px) }
+  35.71% { transform:translate(798.45px,260.35px) }
+  38.1% { transform:translate(812.44px,267.85px) }
+  40.48% { transform:translate(827.43px,274.68px) }
+  42.86% { transform:translate(843.39px,280.71px) }
+  45.24% { transform:translate(860.02px,285.71px) }
+  47.62% { transform:translate(877.26px,289.61px) }
+  50% { transform:translate(895.02px,292.32px) }
+  52.38% { transform:translate(913.22px,293.77px) }
+  54.76% { transform:translate(931.49px,293.89px) }
+  57.14% { transform:translate(949.42px,292.71px) }
+  59.52% { transform:translate(967.51px,290.2px) }
+  61.9% { transform:translate(984.79px,286.53px) }
+  64.29% { transform:translate(1001.64px,281.57px) }
+  66.67% { transform:translate(1017.29px,274.75px) }
+  69.05% { transform:translate(1031.33px,266.32px) }
+  71.43% { transform:translate(1043.57px,256.75px) }
+  73.81% { transform:translate(1054.01px,246.4px) }
+  76.19% { transform:translate(1062.63px,235.73px) }
+  78.57% { transform:translate(1069.51px,225.17px) }
+  80.95% { transform:translate(1074.8px,215.14px) }
+  83.33% { transform:translate(1078.79px,205.73px) }
+  85.71% { transform:translate(1081.67px,197.25px) }
+  88.1% { transform:translate(1083.64px,189.95px) }
+  90.48% { transform:translate(1084.95px,183.78px) }
+  92.86% { transform:translate(1085.76px,178.95px) }
+  95.24% { transform:translate(1086.23px,175.48px) }
+  97.62% { transform:translate(1086.48px,173.25px) }
+  100% { transform:translate(1086.58px,172.27px) }
+}
+@keyframes fade { 0%,100% { opacity:.9 } 24% { opacity:.54 } 41% { opacity:.95 } 77% { opacity:.27 } }
+@keyframes glow { 0%,100% { opacity:.83 } 23% { opacity:.98 } 45% { opacity:.25 } 69% { opacity:.94 } }
+.bob { transform:translate(949.42px, 292.71px) }
+@media (prefers-reduced-motion: no-preference) {
+  .bob { animation:swing 1.21s linear infinite alternate }
+  .amber { animation:fade 7.26s ease-in-out infinite }
+  .blue { animation:glow 7.26s ease-in-out infinite }
+}
+</style>
+<g clip-path="url(#left)">
+  <rect width="594" height="344" fill="url(#fabric)"/>
+  <rect width="594" height="344" class="blue" fill="url(#cool)"/>
+  <rect width="594" height="344" class="amber" fill="url(#warm)"/>
+  <rect x="-83" y="-1" width="64.9" height="348" fill="url(#fold)" transform="matrix(1 0 -0.0472 1 0 0)"/>
+  <rect x="-22" y="-1" width="64.9" height="348" fill="url(#fold)" transform="matrix(1 0 -0.0397 1 0 0)"/>
+  <rect x="39" y="-1" width="52.9" height="348" fill="url(#fold)" transform="matrix(1 0 -0.0322 1 0 0)"/>
+  <rect x="88" y="-1" width="75.9" height="348" fill="url(#fold)" transform="matrix(1 0 -0.0262 1 0 0)"/>
+  <rect x="160" y="-1" width="55.9" height="348" fill="url(#fold)" transform="matrix(1 0 -0.0173 1 0 0)"/>
+  <rect x="212" y="-1" width="57.9" height="348" fill="url(#fold)" transform="matrix(1 0 -0.0109 1 0 0)"/>
+  <rect x="266" y="-1" width="47.9" height="348" fill="url(#fold)" transform="matrix(1 0 -0.0043 1 0 0)"/>
+  <rect x="310" y="-1" width="64.9" height="348" fill="url(#fold)" transform="matrix(1 0 0.0011 1 0 0)"/>
+  <rect x="371" y="-1" width="83.9" height="348" fill="url(#fold)" transform="matrix(1 0 0.0086 1 0 0)"/>
+  <rect x="451" y="-1" width="49.9" height="348" fill="url(#fold)" transform="matrix(1 0 0.0185 1 0 0)"/>
+  <rect x="497" y="-1" width="47.9" height="348" fill="url(#fold)" transform="matrix(1 0 0.0241 1 0 0)"/>
+  <rect x="541" y="-1" width="68.9" height="348" fill="url(#fold)" transform="matrix(1 0 0.0295 1 0 0)"/>
+  <rect x="606" y="-1" width="76.9" height="348" fill="url(#fold)" transform="matrix(1 0 0.0375 1 0 0)"/>
+  <rect width="594" height="344" fill="url(#shade)"/>
+  <path stroke="#ccd5ed" stroke-opacity=".36" stroke-width="1.5" d="M36 305H558"/>
+  <path stroke="url(#spectrum)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M36 284.86 39 287.22 42 286.88 45 288.99 48 282.62 51 289.03 54 288.52 57 270.16 60 266.73 63 275.93 66 276.49 69 276.92 72 272.38 75 265.48 78 262.51 81 266.67 84 270.37 87 270.49 90 263.72 93 281.37 96 277.72 99 277.3 102 280.62 105 278.19 108 279.23 111 274.36 114 277.91 117 278.13 120 278.58 123 272.37 126 269.96 129 252.6 132 248.37 135 247.72 138 250.79 141 251.44 144 247.49 147 251.55 150 256.65 153 258.03 156 260.81 159 254.51 162 248.72 165 236.26 168 248.55 171 247.01 174 247.27 177 247.03 180 249.69 183 278.69 186 275.79 189 279.31 192 276.61 195 275.9 198 274.31 201 286.81 204 288 207 288.47 210 288.92 213 282.84 216 290.6 219 281.41 222 278.82 225 282.13 228 277.12 231 279.6 234 276.8 237 273.81 240 273.96 243 269.99 246 269.91 249 271.81 252 272.49 255 258.66 258 253.19 261 254.1 264 253.28 267 257.53 270 258.07 273 254.98 276 263.02 279 254.1 282 262.95 285 260.41 288 258.13 291 245.77 294 246.76 297 248.37 300 243.73 303 248.81 306 229.83 309 285.48 312 282.66 315 280.59 318 277.94 321 279.31 324 282.86 327 271.91 330 271.78 333 262.97 336 273.14 339 267.45 342 269.74 345 252.65 348 250.28 351 252.42 354 245.43 357 251.7 360 247.56 363 256.95 366 252.98 369 253.16 372 258.84 375 255.93 378 250.61 381 243.71 384 238.44 387 239 390 234.65 393 241.82 396 236.93 399 259.23 402 263.6 405 253.48 408 256.2 411 258.35 414 257.52 417 274.43 420 269.37 423 269.59 426 266.18 429 270.47 432 264.88 435 255.91 438 263.1 441 265.29 444 265.97 447 264.19 450 266.51 453 253.45 456 251.38 459 252.03 462 258.86 465 256.54 468 253.7 471 273.71 474 273.79 477 269.77 480 272.42 483 278.03 486 278.86 489 270.97 492 270.95 495 271.04 498 278.47 501 268.9 504 273.47 507 278.43 510 284.42 513 281.98 516 284.5 519 282.66 522 281.61 525 289.56 528 283.95 531 283.6 534 291.6 537 282.31 540 283.72 543 277.14 546 280.09 549 282.47 552 280.82 555 276.7 558 273.88"/>
+</g>
+<rect x="606" width="594" height="344" fill="url(#blueprint)" rx="16"/>
+<rect x="606" width="594" height="344" fill="url(#grid)" rx="16"/>
+<path stroke="#d3e4fa" stroke-width="3" stroke-linecap="round" d="M890 43h68m-63 0 9-9m7 9 9-9m7 9 9-9m7 9 9-9"/>
+<circle cx="924" cy="43" r="7" fill="#f3f3f5"/>
+<path d="M994.04 284.03 A251 251 0 0 0 1139.15 172.27" stroke="#b7cce6" fill="none" stroke-dasharray="7 9" stroke-width="2.4" opacity=".65"/>
+<path d="M708.85 172.27 A251 251 0 0 0 994.04 284.03 A129.16 129.16 0 0 0 1086.58 172.27" fill="none" stroke="#ffae92" stroke-width="3.1" stroke-linecap="round"/>
+<circle cx="710.25" cy="174.58" r="4.5" fill="#ffd2b6"/>
+<circle cx="721.09" cy="190.74" r="4.5" fill="#ffd2b6"/>
+<circle cx="745.09" cy="219.04" r="4.5" fill="#ffd2b6"/>
+<circle cx="785.47" cy="252.31" r="4.5" fill="#ffd2b6"/>
+<circle cx="843.39" cy="280.71" r="4.5" fill="#ffd2b6"/>
+<circle cx="913.22" cy="293.77" r="4.5" fill="#ffd2b6"/>
+<circle cx="984.79" cy="286.53" r="4.5" fill="#ffd2b6"/>
+<circle cx="1043.57" cy="256.75" r="4.5" fill="#ffd2b6"/>
+<circle cx="1074.8" cy="215.14" r="4.5" fill="#ffd2b6"/>
+<circle cx="1084.95" cy="183.78" r="4.5" fill="#ffd2b6"/>
+<circle cx="708.85" cy="172.27" r="6" fill="#ffb597"/>
+<circle cx="1086.58" cy="172.27" r="6" fill="#ffb597"/>
+<circle cx="837" cy="132" r="8.5" fill="#162a40" stroke="#c8d9ef" stroke-width="3"/>
+<text x="837" y="113" fill="#f3f6fa" font-size="31" font-weight="600" font-family="Arial, sans-serif" text-anchor="middle">A</text>
+<circle cx="958" cy="160" r="8.5" fill="#162a40" stroke="#c8d9ef" stroke-width="3"/>
+<text x="958" y="141" fill="#f3f6fa" font-size="31" font-weight="600" font-family="Arial, sans-serif" text-anchor="middle">B</text>
+<circle cx="1048" cy="100" r="8.5" fill="#162a40" stroke="#c8d9ef" stroke-width="3"/>
+<text x="1048" y="81" fill="#f3f6fa" font-size="31" font-weight="600" font-family="Arial, sans-serif" text-anchor="middle">C</text>
+<g class="bob">
+  <circle r="26" fill="#fe8e7a" opacity=".13"/>
+  <circle r="16" fill="url(#ball)" stroke="#ffd6bd" stroke-width="1.4"/>
+</g>
+</svg>

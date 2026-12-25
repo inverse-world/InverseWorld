@@ -1,18 +1,67 @@
-# InverseWorld
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
+    <img alt="InverseWorld" src="assets/wordmark.svg" width="420">
+  </picture>
+</p>
 
-[English](README.md) · 简体中文
+<p align="center">
+  <strong>AI 能否求解物理世界中看似不可能的逆问题？</strong>
+</p>
 
-**多模态模型能从间接观测中恢复多少隐藏的物理信息？**
+<p align="center">
+  <a href="https://huggingface.co/datasets/CongminZ/InverseWorld">数据集</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="docs/evaluation.zh-CN.md">评测指南</a> ·
+  <a href="#保存结果与自动评分">评分方式</a> ·
+  <a href="README.md">English</a>
+</p>
 
-一根绳子正在摆动，挡板遮住了中间一段。只看露在外面的部分，模型能推断出挡板后面有几根钉子吗？InverseWorld 通过图像、录音和视频，研究模型能在多大程度上利用人类容易忽略或难以解读的线索。
+<p align="center">只看窗帘的反光，能认出画面外的<strong>电影</strong>吗？只看小球的轨迹，能找出隐藏的<strong>钉子</strong>吗？</p>
 
-本仓库包含 **API 评测代码、离线自动评分引擎（`rules-3`）和合成示例**。正式评测使用英文题面。[Hugging Face 数据集](https://huggingface.co/datasets/CongminZ/InverseWorld) 将题面、素材与评分文件分开存放。程序在全部计划作答保存后才下载标准答案、Rubric 和评分参数。
+![两幅合成示意图。左图展示窗帘上变化的反光，右图中小球的实际轨迹逐渐偏离虚线所示的自由摆动轨迹，图中标有三个候选钉位。](assets/traces.svg)
+
+<details>
+<summary><strong>试试右图</strong> · 钉子在 A、B 还是 C？</summary>
+
+**B。** 题图的虚线表示小球自由摆动时的轨迹。摆绳碰到钉子后，小球绕钉子摆动，轨迹的半径随之变小。沿右侧这段圆弧补出一个圆，圆心恰好落在 B 点。
+
+<p align="center">
+  <img src="assets/pendulum.svg" width="445" alt="左侧蓝色圆弧以悬点为圆心，右侧橙色圆弧以钉子 B 为圆心。">
+</p>
+
+两幅图均为合成示意图。摆球小题专为本页设计，独立于正式题库。
+
+</details>
+
+## 逆向物理推理
+
+面对不同物理过程留下的痕迹，同一个模型能从中还原多少隐藏信息？**InverseWorld** 用 **31 个任务族、100 道题**考察这种能力。每道题给出图像、录音或视频，明确要还原的目标，由模型自行判断该测量什么。同样是视频，识别电影可能要追踪窗帘变色的节奏，定位钉子则需要观察摆球轨迹的曲率。
+
+| 恢复目标 | 代表问题 |
+| --- | --- |
+| **语义内容**<br><sub>11 个任务族 · 37 题</sub> | 根据手部动作和敲击声，能还原键盘上输入的单词吗？ |
+| **空间构型**<br><sub>7 个任务族 · 27 题</sub> | 照片里所有的影子，能否由同一个远处的光源投射出来？ |
+| **事件动态**<br><sub>8 个任务族 · 22 题</sub> | 只看干裂后的表面，能判断两条裂纹哪条先出现吗？ |
+| **物体属性**<br><sub>5 个任务族 · 14 题</sub> | 听两段倒水录音，能估计两次倒出的水各是多少度吗？ |
+
+<details>
+<summary>查看全部 31 个任务族</summary>
+
+- **语义内容**　碎纸文稿复原、键盘输入还原、书写内容还原、计算器输入还原、唇语识别、无声演奏识别、混合笔声辨识、窗帘反光识别电影、拨号音还原按键、无声演唱识别歌曲、桌面模拟钢琴辨曲。
+- **空间构型**　路线几何关系推断、阴影物理一致性判断、折痕几何重建、隐藏钉位推断、内部空腔定位、扑克牌位置追踪、根据折痕识别原折叠形态。
+- **事件动态**　乒乓球比分还原、电脑操作识别、遮挡下的动作识别、裂纹出现顺序判断、游戏过程重建、手指动作推断、标枪投掷距离估计、羽毛球飞行轨迹与落点预测。
+- **物体属性**　水温估计、车型识别、容器内容物推断、食材识别、根据碰撞声推断物体数量。
+
+</details>
 
 ## 快速开始
 
-安装 Python 3.9 或更高版本，在仓库根目录执行以下命令。完成这一步无需 API Key，也不会调用模型。
+使用 **Python 3.9 或更高版本**，先用一张合成图片检查输入流程。这一步无需模型密钥或数据集权限。
 
 ```bash
+git clone https://github.com/inverse-world/InverseWorld.git
+cd InverseWorld
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -20,135 +69,38 @@ python examples/make_demo.py
 python run.py --backend gateway --data data/demo --check
 ```
 
-Windows 用户可在 PowerShell 中用 `.venv\Scripts\Activate.ps1` 激活虚拟环境。示例只需生成一次。检查结果应显示 1 道题、1 张图片，计划评测 3 轮。
-
-### 用 API 试跑一道题
-
-将 [.env.example](.env.example) 复制为 `.env`，填入服务商提供的接口地址、密钥和模型 ID。示例需要支持图片输入的模型。
-
-```dotenv
-INVERSEWORLD_BASE_URL=https://your-provider.example/v1
-INVERSEWORLD_API_KEY=
-INVERSEWORLD_MODEL=
-```
-
-旧版 `WOWBENCH_*` 配置仍然可用。新配置建议使用 `INVERSEWORLD_*` 前缀。
-
-地址要包含服务商要求的版本路径，例如 `/v1`。程序会自动拼接 `/chat/completions`。系统环境变量优先于 `.env`。在交互式终端中，如果没有预先填写密钥，程序会提示你输入，输入内容不会显示。
-
-```bash
-python run.py --backend gateway --data data/demo --trials 1 --out runs/demo
-```
-
-这条命令会将示例题面和图片发给服务商，可能产生费用。作答保存在 `runs/demo/responses.jsonl`。未提供参考答案时，全部作答完成后，`summary.json` 中的状态会变为 `ready_for_scoring`，表示可以开始评分。
+Windows 用户可在 PowerShell 中用 `.venv\Scripts\Activate.ps1` 激活虚拟环境。示例只需生成一次。检查结果应显示 **1 道题、1 张图片、计划评测 3 轮**。[用自己的模型试跑示例并评分 →](docs/evaluation.zh-CN.md#试跑一道题)
 
 ## 运行正式评测
 
-### 获取评测数据
-
-程序默认读取 [CongminZ/InverseWorld](https://huggingface.co/datasets/CongminZ/InverseWorld)。首次正式评测时，如果 `data/evaluation/` 不存在或为空，程序会自动下载题面和素材。之后运行或断点续跑时，直接复用本地数据。
-
-**访问权限**　数据集目前为私有，下载题目和评分文件都需要账号具备读取权限。执行一次 `hf auth login`，或者在环境变量或本地 `.env` 中填写 `HF_TOKEN`。它用于下载题库，调用模型仍使用服务商的 API Key。请妥善保管两种密钥。
-
-如果想先准备数据、检查输入，执行以下命令即可。整个过程不会启动 Harness，也不会调用模型。
+[完整数据集](https://huggingface.co/datasets/CongminZ/InverseWorld)目前为私有。获得读取权限后，执行 `hf auth login` 或设置 `HF_TOKEN`。以下命令会下载英文题面和作答素材，再在本地检查输入，全程不调用模型。
 
 ```bash
 python run.py --download-only
 python run.py --backend gateway --check
 ```
 
-`--check` 始终离线运行。如果需要复现某个版本，用 `python run.py --download-only --hf-revision TAG_OR_COMMIT --data data/pinned` 将指定标签或提交对应的数据下载到空目录，再为评测命令加上 `--data data/pinned`。下载程序不会覆盖已有文件。
+两种评测方式都会调用模型服务，可能产生费用。正式评测前请先确认服务商支持所需模态和工具。
 
-### 本地目录结构
+| 配置说明 | 全部题目各答一次 |
+| --- | --- |
+| [使用工具的智能体](native/README.zh-CN.md) | `python run.py --model kimi --official --trials 1` |
+| [直调模型 API](docs/evaluation.zh-CN.md#试跑一道题) | `python run.py --backend gateway --trials 1` |
 
-也可以自行将评测输入放在 `data/evaluation/`，或用 `--data` 指定其他本地目录。指定的目录应直接包含以下内容。
+论文主实验中，每个模型在各自的编程环境中**每题作答一次**。直调 API 只能接收文本回答，无法执行本地工具或回收生成的文件。报告成绩时请同时注明模型、Harness 和素材处理方式。
 
-```text
-data/evaluation/
-├── version.txt
-├── questions.jsonl
-└── media/
-    └── ...
-```
-
-`version.txt` 记录数据版本，不能为空。`questions.jsonl` 用 UTF-8 编码，每行一道题。`question_id` 是唯一题号，`prompt` 是包含最终作答格式的英文题面，`media` 按作答所需的顺序列出素材的相对路径。下面是合成示例中的一行。
-
-```json
-{"question_id":"demo","prompt":"Which half of the image is blue? End with LEFT or RIGHT.","media":["media/example.png"]}
-```
-
-请用上述命令单独下载输入。完整克隆 HF 仓库会包含答案。将评分文件和往期结果置于智能体工作目录之外，评测时禁止检索原题和答案。本机命令行工具可能具备当前用户的文件访问权限，需要强制隔离时请使用独立环境。发送素材前请确认具有相应权限。
-
-```bash
-# 完成当前尚未跑完的一轮。下一轮继续执行同一条命令
-python run.py --backend gateway --one-round
-```
-
-- **轮次**　默认共评测 3 轮，每轮最多同时处理 3 道题。去掉 `--one-round` 会按顺序完成剩余各轮。如果整个实验只打算跑 1 轮，使用 `--trials 1`。
-- **断点续跑**　每道题成功后立即保存。中断后在同一目录重复执行原命令，已完成的作答会自动跳过。当前轮还有缺失时，程序会在进入下一轮前暂停。可用 `--concurrency 1` 改为逐题运行。
-- **结果目录**　默认保存在 `runs/` 下，目录名包含运行方式、模型和 Harness。可用 `--ids` 选择部分题目。更换题目范围、模型、数据版本或总轮次时，请用 `--out` 指定新的结果目录。
-
-### 选择调用方式
-
-| 调用方式 | 命令 | 使用的配置 |
-| --- | --- | --- |
-| 直接调用 Chat Completions | `python run.py --backend gateway --model MODEL_ID` | `INVERSEWORLD_BASE_URL` 和 `INVERSEWORLD_API_KEY` |
-| 默认 Harness 接入官方 API | `python run.py --model kimi --official` | 对应厂商的 API Key |
-| 默认 Harness 接入兼容网关 | `python run.py --model kimi` | 已配置的网关地址和密钥 |
-| 用 Claude Code 运行所选模型 | `python run.py --model kimi --harness cc` | 与默认 Harness 的接口选择规则相同 |
-
-运行 `python run.py --profiles` 查看内置模型配置，运行 `python run.py --help` 查看完整参数。程序识别出内置模型时，默认通过对应的命令行工具运行。如需直接调用 API，请明确指定 `--backend gateway`。
-
-**直接调用 API** 时，程序将题面和有序素材作为一条用户消息发送。ZIP 中的图片和音频按压缩包内的顺序展开。视频默认以 `video_url` 发送。如果接口要求抽帧，`--video frames-audio --fps 1` 会每秒抽取一帧并附上第一条音轨，`--video frames` 则只发送画面。抽帧会改变模型看到的内容，程序会记录处理方式。直调模式接收文本回答，不执行本地工具，也不回收模型生成的文件。
-
-**通过 Harness 调用 API** 时，命令行工具可以在一道题内多次调用模型，每次调用都可能计费。请参阅[中文版 Harness 配置说明](native/README.zh-CN.md)，了解各厂商的密钥、模型 ID 和平台限制。`--check` 只检查本地输入，正式评测前请用少量题目确认服务商支持所需的模态、推理强度和工具。
+如果计划评测三轮，将 `--trials 1` 换成 `--one-round`，每轮执行一次。更换计划轮数时，用 `--out` 指定新目录。中断后重复原命令即可续跑。[查看轮次设置和输入格式 →](docs/evaluation.zh-CN.md#运行与续跑)
 
 ## 保存结果与自动评分
 
-**正式评测默认自动评分。** 程序按题号和轮次将每条成功作答写入 `responses.jsonl`，并保存 `config.json` 和 `inputs.json`。模型只接收题面和按顺序排列的素材。准备输入、运行 `--check` 或作答尚未收齐时，程序不会下载评分文件。
-
-本次所选题目在所有计划轮次都已作答后，程序才从匹配的 HF 版本下载 `annotations/` 到临时目录。核对数据版本、题号、题面和素材顺序后，[评分器](bench/score.py) 在本机计算分数，无需调用裁判模型。评分结束会清理临时目录。使用 `--one-round` 时，只有最后一轮完成才触发评分。加上 `--no-score` 可只保存作答，跳过答案下载。
-
-| 来源 | 作用 |
-| --- | --- |
-| GitHub 评分代码 | 解析模型输出、比较结果，计算满分或部分分 |
-| HF `answers.jsonl` | 每道题的标准答案 |
-| HF `rubrics.jsonl` | 难度及中文评分说明 |
-| HF `rules.json`、`policy.json`、`rubric_version.txt` | 可执行规则、权重、容差、匹配参数和评分版本 |
-
-评分文件都在 `annotations/` 下。拥有数据集读取权限的用户可以查看这些内容。分阶段下载可避免程序将它们放进作答请求。
-
-### 查看结果与重新评分
-
-`scores.jsonl` 保存逐题得分，`summary.json` 和 `summary.csv` 保存汇总指标，`pending.csv` 列出待复核项。无法判定的作答保留空分。退出码 2 表示作答或评分尚未完成，或结果只能暂定。视频评分器读取状态面板，无法独立核实动画与面板是否一致。
-
-如果下载评分文件时网络中断，已保存的作答仍然有效。将 `RUN` 替换为结果目录名，运行以下命令即可重试，无需再次调用模型。使用自定义输入路径时，请附上原来的 `--data` 参数。
-
-```bash
-python run.py --score runs/RUN --rules-only
-```
-
-自动评分默认忽略已有复核和补充标注。首次复核时，将 `pending.csv` 复制为 `reviews.csv`，在 `score` 列填写 0 到 1 的分数，后续补充时保留已有记录。运行 `python run.py --score runs/RUN` 即可应用复核结果。重算会更新评分文件，原始作答保持不变。
-
-**合成示例**使用单独的本地评分包，无需访问 HF。已有包含 `private/labels.jsonl` 的本地评分包也可通过 `--data` 指定。
-
-```bash
-python run.py --score runs/demo --data data/demo-scoring --rules-only
-python collect.py runs/demo --out runs/main.csv
-```
-
-**结果打包**可在作答完成后、评分前后执行 `python submit.py runs/RUN`。程序在本地生成包含原始作答、作答附件和运行信息的 ZIP，排除评分文件，不会自动上传。复核文件可能包含标准答案，请勿公开。
-
-`collect.py` 可合并已完成评分的结果目录。题目与输入、数据版本、HF 提交版本、评分规则版本、评分引擎、复核模式和总轮次需一致。下表中的指标均以百分比表示，满分指单次作答得分为 1。
+程序将每条作答写入 `responses.jsonl`。**所有计划轮次的作答收齐后**，再从 Hugging Face 下载对应版本的标准答案、评分说明和评分参数，由[本地评分器](bench/score.py)计算分数，无需调用裁判模型。使用 `--no-score` 可以暂缓下载答案和评分。
 
 | 指标 | 含义 |
 | --- | --- |
-| Avg. Score | 每题先计算各轮的平均得分，再对所有题取平均，计入部分得分 |
-| Pass@1 | 所有轮次的作答中，获得满分的比例 |
-| Pass@k | 全部题目中，k 轮里至少有一轮获得满分的题目比例 |
-| k/k Success | 全部题目中，k 轮均获得满分的题目比例 |
-| Easy / Medium / Hard | 在各难度组内分别计算的 Pass@1 |
+| **Pass@1** | 全部作答中获得满分的比例。只跑一轮时，对应论文中的满分率（SR）。 |
+| **Avg. Score** | 所有题目的平均得分，计入部分还原的细节。 |
+| **Pass@k** 和 **k/k Success** | 分别表示 k 轮中至少一次满分、每次都满分的题目比例。 |
 
-## 开发与测试
+逐条得分见 `scores.jsonl`，汇总指标见 `summary.csv`。报告成绩前，请检查 `pending.csv` 中是否还有待复核的作答。
 
-运行 `python -m unittest discover -v` 可测试模拟 API、断点续跑、媒体处理、命令行适配和离线评分。测试使用合成数据，无需真实密钥。
+[复核与重新评分](docs/evaluation.zh-CN.md#复核与重新评分) · [汇总与导出结果](docs/evaluation.zh-CN.md#汇总与导出) · [Harness 配置](native/README.zh-CN.md)

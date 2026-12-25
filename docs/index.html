@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>InverseWorld: Can AI Solve Seemingly Impossible Inverse Problems in the Physical World?</title>
+<meta name="description" content="InverseWorld is a benchmark for inverse physical reasoning with 100 problems across 31 task families. Explore the evidence and compare eight AI systems.">
+<meta name="theme-color" content="#faf5e9">
+<meta property="og:title" content="InverseWorld: Can AI Solve Seemingly Impossible Inverse Problems in the Physical World?">
+<meta property="og:description" content="How much of the hidden physical world can AI recover from observable traces?">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/film-poster.jpg">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preload" href="assets/fonts/Serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="components.css">
+<script src="links.js" defer></script>
+<script src="catalog.js" defer></script>
+<script src="app.js" defer></script>
+<script src="results.js" defer></script>
+<script src="pendulum.js" defer></script>
+<script src="waves.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="sprite"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8a1.5 1.5 0 0 1 2.3-1.28l12 7.2a1.5 1.5 0 0 1 0 2.56l-12 7.2A1.5 1.5 0 0 1 6 19.2z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M6.5 5v14M16.5 5v14" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="paper" viewBox="0 0 24 24"><path d="M14 2.5H5.8c-.8 0-1.3.6-1.3 1.4v16.2c0 .8.5 1.4 1.3 1.4h12.4c.8 0 1.3-.6 1.3-1.4V8z"/><path d="M14 2.5V8h5.5M8.1 12.5h7.8M8.1 16.1h6"/></symbol>
+<symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .65A11.63 11.63 0 0 0 8.32 23.3c.58.11.8-.25.8-.56v-2.18c-3.24.7-3.92-1.38-3.92-1.38-.53-1.35-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.98.11-.76.41-1.27.74-1.57-2.58-.3-5.3-1.3-5.3-5.75 0-1.28.45-2.32 1.2-3.14-.12-.29-.52-1.48.12-3.1 0 0 .98-.31 3.2 1.2a11.2 11.2 0 0 1 5.82 0c2.21-1.51 3.2-1.2 3.2-1.2.64 1.62.24 2.81.12 3.1.74.82 1.19 1.86 1.19 3.14 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.15v3.22c0 .31.21.68.8.56A11.63 11.63 0 0 0 12 .65Z"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-6 5.5-6 13.5 0 19 6-5.5 6-13.5 0-19Z"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 10v4" stroke-width="2.1"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke-width="1.7"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.2" cy="10.2" r="7.2"/><path d="m15.5 15.5 5.5 5.5"/></symbol>
+<symbol id="ranking" viewBox="0 0 24 24"><path d="M3 20V10h6v10m0 0V4h6v16m0 0v-7h6v7M2 20h20"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4.5h16V16"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M4 5v6h6M4.4 11A8 8 0 1 1 6 17"/></symbol>
+<image id="model-source" width="2008" height="1222" href="assets/systems.png"/>
+</defs></svg>
+
+<a class="sr-skip" href="#overview">Skip to content</a>
+<header class="mast">
+ <div class="shell navshell">
+  <a href="#overview" class="brand" aria-label="InverseWorld home"><img src="assets/wordmark.svg" alt="InverseWorld" width="1090" height="190"></a>
+  <nav id="nav" aria-label="Main">
+   <a href="#overview" aria-current="location">Overview</a>
+   <a href="#tasks">Tasks</a>
+   <a href="#leaderboard">Leaderboard</a>
+   <a href="#analysis">Analysis</a>
+  </nav>
+  <div class="tools">
+   <a data-link="github" data-label="GitHub" href="https://github.com/inverse-world/InverseWorld" aria-label="InverseWorld on GitHub" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#git"/></svg><span>GitHub</span></a>
+   <a data-link="dataset" data-label="Hugging Face dataset" role="link" aria-disabled="true" tabindex="0" aria-label="Hugging Face dataset, coming soon">
+    <svg aria-hidden="true" viewBox="0 0 40 40" class="hf">
+     <circle cx="20" cy="18" r="16.2" fill="#ffdc56" stroke="#f6b93b" stroke-width="1.3"/>
+     <g fill="#422e29"><ellipse cx="13.8" cy="14.2" rx="1.95" ry="2.18"/><ellipse cx="26.2" cy="14.2" rx="1.95" ry="2.18"/><path d="M13 19.4Q20 22.8 27 19.4C26.4 27.3 13.6 27.3 13 19.4Z"/></g>
+     <g fill="#ff9277"><ellipse cx="9.8" cy="18.6" rx="3.2" ry="1.85"/><ellipse cx="30.2" cy="18.6" rx="3.2" ry="1.85"/><path d="M16.6 24Q20 21 23.4 24Q20 26.4 16.6 24Z"/></g>
+     <g fill="#ffdf56" stroke="#eca12e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+      <path id="hug" d="M10.2 37.2Q6 36.1 3.1 33L.9 30.4Q.2 28.2 2.3 28.5L5.6 30.3 1.8 26.6Q.9 24.2 3.4 24.6L8.6 28.5 5.2 23.8Q4.8 21.5 7 22.1L13.1 29 12.5 25.9Q13.2 23.8 15 25.7L18.3 31.7Q19 34.9 16.3 36.4Q13.2 38.4 10.2 37.2Z"/>
+      <use href="#hug" transform="translate(40 0) scale(-1 1)"/>
+     </g>
+    </svg><span>Dataset</span><span class="tooltip" aria-hidden="true">Hugging Face · Coming soon</span>
+   </a>
+   <a data-link="arxiv" data-label="arXiv paper" role="link" aria-disabled="true" tabindex="0" aria-label="arXiv paper, coming soon">
+    <svg aria-hidden="true" viewBox="0 0 32 36" class="arxiv"><path fill="#81212c" d="M3.5 2.5C.8-.9-.7 2.3 2.3 6l10.6 12.5L1.1 32.3c-1.4 2-.1 3.6 1.9 1.9L18 18.7 3.5 2.5Z"/><path fill="#b31b1b" d="M27.6 3.2c2-2.1 4.4-.3 2.3 2.1L19.2 18.2l11 14.3c1.6 2.5-.2 4.6-2.5 1.8L12.5 17.6Z"/><path fill="#adadad" d="M6.3 4.9 19 18.3 13 19.4 4.8 7.8Q3.1 4.2 6.3 4.9Z"/></svg>
+    <span>arXiv</span><span class="tooltip" aria-hidden="true">arXiv · Coming soon</span>
+   </a>
+   <button class="hamburger" aria-label="Menu" aria-controls="nav" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#menu"/></svg></button>
+  </div>
+ </div>
+</header>
+<main>
+<section id="overview" class="hero" aria-labelledby="title">
+ <canvas id="traces" aria-hidden="true"></canvas>
+ <div class="intro">
+   <div class="kicker hero-kicker">
+    <svg viewBox="0 0 55 24" aria-hidden="true" class="signal" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round"><path d="M1 11v2m4-4v6m4-8v10m4-14v18m4-20v22m4-16v10m4-9v8m4-6v4m4-9v14m4-16v18m4-14v10m4-8v6m4-4v2m4-2v2"/></svg>
+    A Benchmark for Inverse Physical Reasoning
+   </div>
+   <h1 id="title">InverseWorld</h1>
+   <p class="subtitle"><span>Can AI Solve Seemingly Impossible</span> <em>Inverse Problems in the Physical World?</em></p>
+   <div class="ctas">
+    <button class="button primary film-launch"><svg class="ico" aria-hidden="true"><use href="#play"/></svg><span>Watch film</span><small>0:32</small></button>
+    <a class="button outline" data-paper href="assets/InverseWorld.pdf" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#paper"/></svg><span>Read paper</span></a>
+   </div>
+   <dl class="facts">
+    <div><dt>Questions</dt><dd>100</dd></div>
+    <div><dt>Task families</dt><dd>31</dd></div>
+    <div><dt>Target types</dt><dd>4</dd></div>
+    <div><dt>Models</dt><dd>8</dd></div>
+   </dl>
+ </div>
+ <button class="toggle-motion circlebtn" aria-label="Pause animation" title="Pause animation"><svg class="ico" aria-hidden="true"><use href="#pause"/></svg></button>
+</section>
+
+<section id="tasks" class="section">
+ <div class="shell">
+  <div class="rowtitle sampletitle"><h2>Explore the <em>tasks</em></h2>
+   <button class="plain index-launch"><svg class="ico" aria-hidden="true"><use href="#grid"/></svg><span>All 31 task families</span></button>
+  </div>
+  <p class="task-intro">Each question tells you what to recover. You decide what to measure in an image, a video or a recording.</p>
+  <div class="filters" id="filters" role="group" aria-label="Filter examples by recovery target"></div>
+  <div id="gallery" class="gallery" aria-live="polite"></div>
+  <div class="morewrap"><button class="button outline" id="more"></button></div>
+  <div class="explain">
+   <div class="explain-copy">
+    <p class="kicker">Interactive example</p>
+    <h2>Where is the <em>hidden peg?</em></h2>
+    <p class="prose">The pendulum’s string catches on a hidden peg as it swings to the right. Follow the shorter arc to locate the point the string turns around.</p>
+    <div class="two-way" role="group" aria-label="Compare the two directions of reasoning">
+      <button aria-pressed="true" data-way="inverse">Inverse problem</button>
+      <button aria-pressed="false" data-way="forward">Forward problem</button>
+    </div>
+    <p id="direction" aria-live="polite">Given the path, locate the peg.</p>
+   </div>
+   <div class="experiment" id="experiment">
+    <div class="exp-top"><span class="kicker">Pendulum experiment</span><button id="play-physics" class="circlebtn" aria-label="Pause pendulum"><svg class="ico" aria-hidden="true"><use href="#pause"/></svg></button></div>
+    <svg id="swing" viewBox="0 0 620 344" aria-label="A pendulum traces a long arc on the left and a shorter one on the right." role="img">
+     <defs>
+      <pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".93" fill="#9e6a57" opacity=".45"/></pattern>
+      <radialGradient id="lacquer" fx="29%" fy="25%" cx="34%" cy="29%" r="75%"><stop stop-color="#fff5d9"/><stop offset=".21" stop-color="#e7695c"/><stop offset=".53" stop-color="#b11331"/><stop offset=".89" stop-color="#67051c"/><stop offset="1" stop-color="#460c1d"/></radialGradient>
+     </defs>
+     <rect x="0" y="0" width="620" height="344" fill="url(#dotgrid)"/>
+     <path id="expected" stroke="#8e5c4e" stroke-dasharray="4 6" stroke-width="1.4" fill="none"/>
+     <path id="track" stroke="#8d152afe" stroke-width="2.2" opacity=".7" fill="none"/>
+     <g id="known"><path id="string" stroke="#623730" stroke-width="1.8" fill="none"/><circle cx="341" cy="27" r="6" fill="#543126"/><text x="356" y="31">Pivot</text><path d="M349 173h49" stroke="#8e142b"/><circle cx="341" cy="173" r="9" fill="#86122b" stroke="#fcf7ef" stroke-width="3"/><text x="406" y="179">Peg</text></g>
+     <g id="candidates"></g>
+     <circle id="bob" r="14" fill="url(#lacquer)" cx="341" cy="317"/>
+    </svg>
+    <div class="exp-bottom"><span id="explain-result" aria-live="polite">Choose the hidden peg.</span><div id="peg-choices"><button data-pos="A">A</button><button data-pos="B">B</button><button data-pos="C">C</button></div><button class="plain" id="retry" hidden>Try again</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="leaderboard" class="section">
+ <div class="shell">
+  <div class="rowtitle board-title">
+    <h2>Leaderboard</h2>
+    <button id="export" aria-label="Download CSV" class="plain"><svg class="ico" aria-hidden="true"><use href="#download"/></svg><span>Download CSV</span></button>
+  </div>
+  <p class="board-intro">GPT-6.3 Astra solved 49 of 100 problems, the most of any model. Claude Opus 5.6 earned the highest average score.</p>
+  <div id="split-picker" class="splits" role="group" aria-label="Choose difficulty"></div>
+  <div class="tablearea">
+   <table id="scores" aria-label="Results by model, harness, and difficulty" aria-describedby="metric-key"><thead></thead><tbody></tbody></table>
+   <span class="blind" role="status" id="rank-status"></span>
+  </div>
+  <div class="board-note" id="metric-key">
+   <p><b>SR</b> is the percentage of full-credit answers. <b>Avg. score</b> includes partial credit on a 0–100 scale.</p>
+   <p><span class="bestkey" aria-hidden="true"></span> Bold marks the best result in each column, including ties.</p>
+  </div>
+  <div class="resource" id="resources">
+   <div class="rowtitle"><h3>Performance and resource use</h3>
+    <button class="plain plot-open"><svg class="ico" aria-hidden="true"><use href="#zoom"/></svg><span>View original</span></button>
+   </div>
+   <p class="figure-intro">GPT-6.3 Astra and GPT-6.2 Sol processed similar numbers of tokens, yet their average scores differed by more than 16 points.</p>
+   <div class="plots" id="plots"></div>
+   <div class="plot-key"><span id="plot-inspect" aria-live="polite">Select a model in either plot to highlight it in both.</span><button type="button" id="clear-focus" hidden>Clear selection</button></div>
+   <p class="plot-note">Both horizontal axes are logarithmic. Token counts include input and output. Input accounts for over 96% of each model’s total.</p>
+  </div>
+ </div>
+</section>
+<section class="section" id="analysis" aria-labelledby="analysis-title">
+ <div class="shell">
+  <div class="coverage">
+   <div>
+    <p class="kicker">Across all eight models</p>
+    <h2 id="analysis-title">How much can AI <em>recover?</em></h2>
+    <p class="prose">With one attempt per model, 54 questions received at least one complete solution. On 30 more, even the best answer earned only partial credit.</p>
+    <p class="prose">On the hard split, questions that no model solved accounted for more than half of the total score difference across model pairs.</p>
+   </div>
+   <figure class="matrix">
+    <div class="dots" aria-hidden="true"></div>
+    <figcaption>
+     <span><i></i><b>54</b> Full credit</span>
+     <span><i></i><b>30</b> Partial only</span>
+     <span><i></i><b>16</b> No credit</span>
+    </figcaption>
+   </figure>
+  </div>
+  <div class="experiments">
+   <div><p class="kicker">GPT-6.3 Astra</p><h3>What changes<br> the outcome?</h3></div>
+   <div class="questions">
+    <details open><summary>Repeated attempts</summary><p>Two more attempts recovered a third of the initial misses on easy questions, but only 12% on hard ones. On 11 of the 17 reconstruction tasks where Astra earned at least half credit on an incomplete answer, none of its attempts recovered the full target.</p></details>
+    <details><summary>Access to code and files</summary><p>On the 30 questions where sound carries evidence, Astra averaged 61.67 with code and file access, compared with 36.08 using a read-only player. On questions without sound cues, the average rose slightly under playback.</p></details>
+    <details><summary>Image and video resolution</summary><p>Across 84 visual questions, reducing both dimensions to a quarter of their original size left the overall success rate unchanged. Individual answers still varied, much as they did between runs at the original resolution.</p></details>
+   </div>
+  </div>
+  <div class="protocol">
+    <div><h3>Evaluation protocol</h3><p class="prose">Each model starts a fresh coding session for each question. We score one answer per model against the same reference and give every question equal weight. Of the 100 questions, 39 use binary scoring and 61 allow partial credit.</p></div>
+    <div class="read-links">
+     <a data-paper class="plain" href="assets/InverseWorld.pdf" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#paper"/></svg><span>Read the paper</span></a>
+     <a class="plain" href="https://github.com/inverse-world/InverseWorld" data-link="github" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#git"/></svg><span>Evaluation code</span></a>
+    </div>
+  </div>
+ </div>
+</section>
+</main>
+<footer><div class="shell foot">
+ <a href="#overview" class="brand"><img src="assets/wordmark.svg" width="1090" height="190" alt="InverseWorld"></a>
+ <div><button class="film-launch">Watch film</button><a href="#tasks">Tasks</a><a href="#leaderboard">Leaderboard</a><a href="#overview">Back to top</a></div>
+</div></footer>
+<dialog id="popup" aria-labelledby="pop-title"><div class="pop-body"><div class="pop-top"><h2 id="pop-title"></h2><button class="circlebtn close" autofocus aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button></div><div class="pop-content"></div></div></dialog>
+</body>
+</html>

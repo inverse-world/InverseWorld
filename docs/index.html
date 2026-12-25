@@ -12,11 +12,11 @@
 <meta property="og:image" content="assets/film-poster.jpg">
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <link rel="preload" href="assets/fonts/Serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=charts2">
+<link rel="stylesheet" href="style.css?v=community1">
 <link rel="stylesheet" href="components.css?v=charts2">
 <script src="links.js?v=dataset1" defer></script>
 <script src="catalog.js" defer></script>
-<script src="app.js?v=charts2" defer></script>
+<script src="app.js?v=community1" defer></script>
 <script src="results.js?v=charts2" defer></script>
 <script src="pendulum.js" defer></script>
 <script src="waves.js" defer></script>
@@ -25,6 +25,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="sprite"><defs>
 <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8a1.5 1.5 0 0 1 2.3-1.28l12 7.2a1.5 1.5 0 0 1 0 2.56l-12 7.2A1.5 1.5 0 0 1 6 19.2z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M6.5 5v14M16.5 5v14" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="envelope" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
 <symbol id="paper" viewBox="0 0 24 24"><path d="M14 2.5H5.8c-.8 0-1.3.6-1.3 1.4v16.2c0 .8.5 1.4 1.3 1.4h12.4c.8 0 1.3-.6 1.3-1.4V8z"/><path d="M14 2.5V8h5.5M8.1 12.5h7.8M8.1 16.1h6"/></symbol>
 <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .65A11.63 11.63 0 0 0 8.32 23.3c.58.11.8-.25.8-.56v-2.18c-3.24.7-3.92-1.38-3.92-1.38-.53-1.35-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.27 3.38.98.11-.76.41-1.27.74-1.57-2.58-.3-5.3-1.3-5.3-5.75 0-1.28.45-2.32 1.2-3.14-.12-.29-.52-1.48.12-3.1 0 0 .98-.31 3.2 1.2a11.2 11.2 0 0 1 5.82 0c2.21-1.51 3.2-1.2 3.2-1.2.64 1.62.24 2.81.12 3.1.74.82 1.19 1.86 1.19 3.14 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.15v3.22c0 .31.21.68.8.56A11.63 11.63 0 0 0 12 .65Z"/></symbol>
 <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c-6 5.5-6 13.5 0 19 6-5.5 6-13.5 0-19Z"/></symbol>
@@ -56,6 +58,8 @@
    <a href="#tasks">Tasks</a>
    <a href="#leaderboard">Leaderboard</a>
    <a href="#analysis">Analysis</a>
+   <a href="#community">Community</a>
+   <a href="#citation">Cite</a>
   </nav>
   <div class="tools">
    <a data-link="github" data-label="GitHub" href="https://github.com/inverse-world/InverseWorld" aria-label="InverseWorld on GitHub" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#git"/></svg><span>GitHub</span></a>
@@ -201,10 +205,57 @@
   </div>
  </div>
 </section>
+<section id="community" class="section" aria-labelledby="call-title">
+ <div class="shell community-layout">
+  <div class="invitation">
+   <p class="kicker">Community</p>
+   <h2 id="call-title">Call for <em>Problems</em></h2>
+   <p class="prose">A boat has left the frame. Could its wake reveal which way it turned? We’re looking for questions where a physical trace can reveal something hidden.</p>
+   <p class="prose">Start with an idea. Tell us what the model would observe and what it should recover. If you have a recording and a verified answer, send them privately by email.</p>
+   <div class="community-actions">
+    <a class="button primary" href="mailto:desp.zcm@sjtu.edu.cn?subject=%5BInverseWorld%5D%20Problem%20submission&amp;body=Problem%20title%20%E2%80%94%20%0A%0AQuestion%20and%20materials%20for%20the%20model%20%E2%80%94%20%0A%0AWhat%20physical%20trace%20could%20reveal%20the%20target%3F%20%E2%80%94%20%0A%0AReference%20answer%20and%20how%20you%20verified%20it%20%28private%29%20%E2%80%94%20%0A%0ASource%20and%20permission%20to%20share%20%E2%80%94%20%0A%0APreferred%20credit%20%28optional%29%20%E2%80%94%20"><svg class="ico" aria-hidden="true"><use href="#envelope"/></svg>Submit by email</a>
+    <a class="plain" href="https://github.com/inverse-world/InverseWorld/issues/new?template=problem-idea.yml" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#git"/></svg><span>Discuss an idea publicly</span></a>
+   </div>
+   <p class="submission-links"><a href="mailto:desp.zcm@sjtu.edu.cn">desp.zcm@sjtu.edu.cn</a> · <a href="https://github.com/inverse-world/InverseWorld/blob/main/CONTRIBUTING.md">Submission guide</a></p>
+  </div>
+  <div class="roadmap" id="roadmap">
+   <p class="kicker">Open for discussion</p>
+   <h3>Feature roadmap</h3>
+   <ol>
+    <li>Expand the benchmark with new kinds of physical evidence proposed by the community.</li>
+    <li>Build a local tool to flag answer leaks in file names, metadata and media tracks.</li>
+    <li>Let contributors submit reproducible model runs for leaderboard review.</li>
+   </ol>
+   <a class="plain" href="https://github.com/inverse-world/InverseWorld/issues/new?template=feature-request.yml" target="_blank" rel="noopener"><span>Suggest a feature</span><span aria-hidden="true">↗</span></a>
+  </div>
+ </div>
+</section>
+<section id="citation" class="section" aria-labelledby="citation-title">
+ <div class="shell">
+  <div class="rowtitle">
+   <h2 id="citation-title">Cite <em>InverseWorld</em></h2>
+   <div class="cite-actions">
+    <button class="plain" type="button" id="copy-bib" hidden><svg class="ico" aria-hidden="true"><use href="#copy-icon"/></svg><span id="copyStatus" aria-live="polite">Copy BibTeX</span></button>
+    <a class="plain" href="assets/inverseworld.bib" download="inverseworld.bib"><svg class="ico" aria-hidden="true"><use href="#download"/></svg><span>Download .bib</span></a>
+   </div>
+  </div>
+  <pre class="bib-entry"><code id="bibtex">@misc{zheng2026inverseworld,
+  title  = {{InverseWorld}: Can {AI} Solve Seemingly Impossible
+            Inverse Problems in the Physical World?},
+  author = {Zheng, Congmin and Zhu, Jiachen and Shan, Rong and
+            Lin, Yidan and Chen, Jingru and Lin, Yuhao and
+            Ma, Xinbei and Li, Jiaze and Zhang, Weimin and
+            Yao, Zhiyuan and Zhou, Chenyu and Yu, Yong and
+            Liu, Weiwen and Lin, Jianghao and Zhang, Weinan},
+  year   = {2026},
+  howpublished = {\url{https://inverse-world.github.io/InverseWorld/}}
+}</code></pre>
+ </div>
+</section>
 </main>
 <footer><div class="shell foot">
  <a href="#overview" class="brand"><img src="assets/wordmark.svg" width="1090" height="190" alt="InverseWorld"></a>
- <div><button class="film-launch">Watch film</button><a href="#tasks">Tasks</a><a href="#leaderboard">Leaderboard</a><a href="#overview">Back to top</a></div>
+ <div><button class="film-launch">Watch film</button><a href="#tasks">Tasks</a><a href="#leaderboard">Leaderboard</a><a href="#community">Call for Problems</a><a href="#citation">Cite</a><a href="#overview">Back to top</a></div>
 </div></footer>
 <dialog id="popup" aria-labelledby="pop-title"><div class="pop-body"><div class="pop-top"><h2 id="pop-title"></h2><button class="circlebtn close" autofocus aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button></div><div class="pop-content"></div></div></dialog>
 </body>

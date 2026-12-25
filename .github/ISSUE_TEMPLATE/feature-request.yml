@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement to the benchmark, evaluator or website.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/inverse-world/InverseWorld#features-and-roadmap) and [existing issues](https://github.com/inverse-world/InverseWorld/issues) first. English and Chinese are both welcome.
+        Please keep unreleased data, reference answers and access tokens out of public issues.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What are you trying to do? / 你想完成什么？
+      description: Where does the current workflow fall short?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help? / 希望增加什么功能？
+      description: Describe the change and what a useful result would look like.
+    validations:
+      required: true

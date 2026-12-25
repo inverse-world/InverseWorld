@@ -8,6 +8,12 @@ Open `index.html` in a current browser. For a local preview with captions and vi
 
 The **Dataset** icon opens [InverseWorld on Hugging Face](https://huggingface.co/datasets/CongminZ/InverseWorld). The arXiv icon opens the repository's `paper.pdf` until the arXiv record is available. The **Read paper** links open the included copy. When updating a project URL, edit `links.js` and the corresponding fallback link in `index.html`.
 
+## Community and citation
+
+The Community section links to the public problem and feature forms under `.github/ISSUE_TEMPLATE/`. Complete submissions go to the contact in `CONTRIBUTING.md` by email. Keep the address in the issue form, both repository READMEs and the website in sync.
+
+The downloadable BibTeX lives in `assets/inverseworld.bib`. When publication details change, update it together with the citation in `index.html`, both repository READMEs and `CITATION.cff`. The copy button uses the displayed entry.
+
 ## Content
 
 - `assets/InverseWorld.pdf` contains the 23-page paper from the repository root.

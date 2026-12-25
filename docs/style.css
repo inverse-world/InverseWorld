@@ -252,3 +252,38 @@ h2 em,h3 em{color:var(--wine);font-weight:400}
  .sampletitle .index-launch span:after{content:"Families"}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Community and citation */
+#community,#citation{border-top:1px solid var(--hair)}
+.community-layout{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(40px,6vw,106px)}
+.community-layout .kicker{margin-bottom:1.22rem}
+.invitation h2,.roadmap h3{margin-bottom:1.25rem}
+.invitation .prose{max-width:36em}
+.community-actions,.cite-actions{display:flex;gap: .5rem 1.5rem;align-items:center;flex-wrap:wrap}
+.community-actions{margin-top:1.7rem}
+.submission-links{font-size:.91rem;line-height:1.65;color:var(--muted);margin-top:.85rem;overflow-wrap:anywhere}
+.submission-links a{text-decoration:underline;text-underline-offset:.22em;text-decoration-color:var(--line)}
+.submission-links a:hover{color:var(--wine);text-decoration-color:currentColor}
+.roadmap{border-left:1px solid var(--line);padding-left:clamp(36px,4.8vw,78px)}
+.roadmap h3{font-size:clamp(2.1rem,3.04vw,3.4rem);letter-spacing:-.034em;line-height:1.08}
+.roadmap ol{list-style:none;padding:0;margin:0 0 .6rem;counter-reset:todo}
+.roadmap li{display:flex;gap:1rem;line-height:1.55;letter-spacing:-.012em;color:var(--body);padding:.94rem 0;border-top:1px solid var(--line)}
+.roadmap li::before{counter-increment:todo;content:counter(todo,decimal-leading-zero);font:400 .86rem/1.78 var(--mono);color:var(--wine)}
+#citation{background:var(--paperlite)}
+.bib-entry{margin:1.65rem 0 0;padding:1.35rem 1.65rem;border-left:3px solid var(--wine);background:var(--paper);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;user-select:all}
+.bib-entry code{font:400 clamp(.85rem,1.1vw,1rem)/1.65 var(--mono);color:var(--text)}
+@media(min-width:891px) and (max-width:1260px){nav{gap:clamp(14px,1.65vw,21px)}}
+@media(max-width:960px){
+ .community-layout{grid-template-columns:1fr;gap:2.7rem}
+ .invitation .prose{max-width:48em}
+ .roadmap{border-left:none;border-top:1px solid var(--line);padding:2.4rem 0 0}
+}
+@media(max-width:640px){
+ .community-actions{align-items:flex-start;flex-direction:column;margin-top:1.2rem}
+ .submission-links{margin-top:.3rem;font-size:.86rem}
+ #citation .rowtitle{gap:.65rem}
+ .cite-actions{gap:1.15rem}
+ .cite-actions .plain{font-size:.9rem;gap:.42rem}
+ .bib-entry{margin-top:.78rem;padding:1rem .85rem}
+ .bib-entry code{font-size:.78rem;line-height:1.55;white-space:pre-line;text-wrap:balance}
+}

@@ -1,0 +1,29 @@
+name: Problem idea
+description: Discuss a new physical inference task in public. Ideas are welcome in English or Chinese.
+title: "[Problem idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Share the idea only. Keep answers, recordings, private links and identifying information out of this thread.
+        Send complete problems to [desp.zcm@sjtu.edu.cn](mailto:desp.zcm@sjtu.edu.cn?subject=InverseWorld%20problem%20submission).
+        这里是公开讨论区，请勿贴出答案、素材、私密链接或个人信息。完整题目请通过邮件投稿。
+  - type: textarea
+    id: target
+    attributes:
+      label: What should the model recover? / 希望模型还原什么？
+      placeholder: Could a boat’s wake reveal which way the boat turned after it left the frame?
+    validations:
+      required: true
+  - type: textarea
+    id: trace
+    attributes:
+      label: What would the model observe? / 模型能观察到什么？
+      description: Describe the recording or measurement and the physical link to the hidden target. A few sentences are enough.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How could we check the answer? / 可以怎样核验？
+      description: Suggest a way to establish ground truth without disclosing a specific answer.

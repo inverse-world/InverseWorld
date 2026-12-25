@@ -32,10 +32,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.
 function updateActive(){
  let current='overview';
  for(const s of all('main section'))if(s.getBoundingClientRect().top<=Math.min(240,window.innerHeight*.35))current=s.id;
- if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-3)current='analysis';
+ if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-3)current='citation';
  for(const el of all('nav a')){if(el.hash==='#'+current)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current')}
 }
 window.addEventListener('scroll',updateActive,{passive:true});window.addEventListener('resize',updateActive);window.addEventListener('hashchange',updateActive);updateActive();
+const copyBib=$('#copy-bib'),bib=$('#bibtex'),status=$('#copyStatus');
+let copyTimer;
+copyBib.hidden=false;
+copyBib.addEventListener('click',async()=>{
+ clearTimeout(copyTimer);
+ try{
+  await navigator.clipboard.writeText(bib.textContent);
+  status.textContent='Copied!';
+ }catch{
+  const range=document.createRange();
+  range.selectNodeContents(bib);
+  const selection=window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  status.textContent='Selected · copy manually';
+ }
+ copyTimer=setTimeout(()=>{status.textContent='Copy BibTeX'},3500);
+});
+
 function wave(a,card=false,second=null){
  const line=(arr,y,h)=>arr.map((v,i)=>{let l=Math.max(1.1,h*v);return 'M'+(i*3+7)+' '+(y-l).toFixed(1)+'v'+(2*l).toFixed(1)}).join(' ');
  if(card){

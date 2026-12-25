@@ -18,6 +18,14 @@
   <a href="README.zh-CN.md"><img src="assets/nav/language.svg" alt="中文" height="34"></a>
 </p>
 
+<p align="center">
+  <a href="https://inverse-world.github.io/InverseWorld/">Project website</a> ·
+  <a href="https://inverse-world.github.io/InverseWorld/#leaderboard">Leaderboard</a> ·
+  <a href="#call-for-problems"><strong>Call for Problems</strong></a> ·
+  <a href="#features-and-roadmap">Roadmap</a> ·
+  <a href="#citation">Cite</a>
+</p>
+
 <p align="center">Can you identify a <strong>film</strong> from light on a curtain? Can you locate a <strong>hidden peg</strong> from a ball’s path?</p>
 
 ![Two synthetic examples. A curtain reflects light from a screen outside the frame. A pendulum follows a solid path that bends away from its dashed free swing near three possible peg locations.](assets/traces.svg)
@@ -55,6 +63,29 @@ Both scenes are synthetic illustrations. The puzzle was created for this page an
 - **Object attributes** — water temperature, vehicle identity, container contents, food identity and counting objects by sound.
 
 </details>
+
+## Call for Problems
+
+A boat has left the frame. Could its wake reveal which way it turned? We welcome ideas for inverse problems where a model must work out **what to measure** to recover something hidden.
+
+- **Share an idea** in a [public GitHub issue](https://github.com/inverse-world/InverseWorld/issues/new?template=problem-idea.yml). Describe what the model observes and what it should infer. No recording needed.
+- **Submit a complete problem** privately by email to [desp.zcm@sjtu.edu.cn](mailto:desp.zcm@sjtu.edu.cn?subject=%5BInverseWorld%5D%20Problem%20submission&body=Problem%20title%20%E2%80%94%20%0A%0AQuestion%20and%20materials%20for%20the%20model%20%E2%80%94%20%0A%0AWhat%20physical%20trace%20could%20reveal%20the%20target%3F%20%E2%80%94%20%0A%0AReference%20answer%20and%20how%20you%20verified%20it%20%28private%29%20%E2%80%94%20%0A%0ASource%20and%20permission%20to%20share%20%E2%80%94%20%0A%0APreferred%20credit%20%28optional%29%20%E2%80%94%20). Send the question and observation separately from the answer and verification evidence. Keep answers and raw files out of public issues.
+
+[Submission guide and example](CONTRIBUTING.md) · [Browse community ideas](https://github.com/inverse-world/InverseWorld/issues?q=is%3Aissue%20%22Problem%20idea%22%20in%3Atitle)
+
+## Features and roadmap
+
+- [x] Explore sample problems and compare eight models on the [interactive website](https://inverse-world.github.io/InverseWorld/).
+- [x] Run models locally, resume interrupted runs and score answers with the [evaluation toolkit](docs/evaluation.md).
+- [x] Propose problems and request features through dedicated GitHub forms.
+
+**TODO · Open for discussion**
+
+- [ ] Add task families built around new physical traces suggested by contributors.
+- [ ] Build a local tool to flag possible answer leaks in file names, metadata and media tracks.
+- [ ] Let contributors share reproducible model runs for leaderboard review.
+
+[Suggest a feature](https://github.com/inverse-world/InverseWorld/issues/new?template=feature-request.yml) · [View open issues](https://github.com/inverse-world/InverseWorld/issues)
 
 ## Quick start
 
@@ -105,3 +136,21 @@ The runner saves each answer to `responses.jsonl`. Once **all planned answers** 
 Find per-answer scores in `scores.jsonl` and aggregate metrics in `summary.csv`. Check `pending.csv` for unresolved answers before reporting results.
 
 [Re-score saved answers](docs/evaluation.md#review-and-re-score) · [Combine or export runs](docs/evaluation.md#combine-and-export) · [Harness configuration](native/README.md)
+
+## Citation
+
+If you use InverseWorld in your research, please cite our [paper](paper.pdf). [Copy BibTeX on the website](https://inverse-world.github.io/InverseWorld/#citation) or [download the .bib file](https://inverse-world.github.io/InverseWorld/assets/inverseworld.bib).
+
+```bibtex
+@misc{zheng2026inverseworld,
+  title  = {{InverseWorld}: Can {AI} Solve Seemingly Impossible
+            Inverse Problems in the Physical World?},
+  author = {Zheng, Congmin and Zhu, Jiachen and Shan, Rong and
+            Lin, Yidan and Chen, Jingru and Lin, Yuhao and
+            Ma, Xinbei and Li, Jiaze and Zhang, Weimin and
+            Yao, Zhiyuan and Zhou, Chenyu and Yu, Yong and
+            Liu, Weiwen and Lin, Jianghao and Zhang, Weinan},
+  year   = {2026},
+  howpublished = {\url{https://inverse-world.github.io/InverseWorld/}}
+}
+```

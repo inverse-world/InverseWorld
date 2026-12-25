@@ -7,7 +7,7 @@ const port = Number(process.argv[2] || 8080);
 const types = {
   webp:'image/webp', svg:'image/svg+xml', jpg:'image/jpeg', png:'image/png',
   woff2:'font/woff2', css:'text/css', js:'text/javascript', html:'text/html; charset=utf-8',
-  pdf:'application/pdf', wav:'audio/wav', mp3:'audio/mpeg', mp4:'video/mp4', vtt:'text/vtt'
+  bib:'text/plain; charset=utf-8', pdf:'application/pdf', wav:'audio/wav', mp3:'audio/mpeg', mp4:'video/mp4', vtt:'text/vtt'
 };
 http.createServer((req, res) => {
   function fail(status, headers={}) { res.writeHead(status,headers); res.end(); }

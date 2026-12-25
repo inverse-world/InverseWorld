@@ -18,6 +18,14 @@
   <a href="README.md"><img src="assets/nav/language.zh-CN.svg" alt="English" height="34"></a>
 </p>
 
+<p align="center">
+  <a href="https://inverse-world.github.io/InverseWorld/">项目主页</a> ·
+  <a href="https://inverse-world.github.io/InverseWorld/#leaderboard">排行榜</a> ·
+  <a href="#社区征题"><strong>社区征题</strong></a> ·
+  <a href="#功能与计划">功能计划</a> ·
+  <a href="#引用">引用</a>
+</p>
+
 <p align="center">只看窗帘的反光，能认出画面外的<strong>电影</strong>吗？只看小球的轨迹，能找出隐藏的<strong>钉子</strong>吗？</p>
 
 ![两幅合成示意图。左图展示窗帘上变化的反光，右图中小球的实际轨迹逐渐偏离虚线所示的自由摆动轨迹，图中标有三个候选钉位。](assets/traces.svg)
@@ -55,6 +63,29 @@
 - **物体属性**　水温估计、车型识别、容器内容物推断、食材识别、根据碰撞声推断物体数量。
 
 </details>
+
+## 社区征题
+
+船已经驶出画面，只看水面留下的尾迹，能推断它刚才向哪边转弯吗？我们欢迎这类需要模型自行判断**该测量什么**，再从物理线索中反推隐藏信息的新问题。
+
+- **有想法**　欢迎在 [GitHub Issue 公开讨论](https://github.com/inverse-world/InverseWorld/issues/new?template=problem-idea.yml)。说清楚模型能观察到什么、需要还原什么即可，不用先准备素材。
+- **有完整题目**　请私下发到 [desp.zcm@sjtu.edu.cn](mailto:desp.zcm@sjtu.edu.cn?subject=%5BInverseWorld%5D%20%E9%A2%98%E7%9B%AE%E6%8A%95%E7%A8%BF&body=%E9%A2%98%E7%9B%AE%E5%90%8D%E7%A7%B0%0A%0A%E7%BB%99%E6%A8%A1%E5%9E%8B%E7%9A%84%E9%A2%98%E9%9D%A2%E5%92%8C%E4%BD%9C%E7%AD%94%E7%B4%A0%E6%9D%90%0A%0A%E9%9A%90%E8%97%8F%E7%9B%AE%E6%A0%87%E5%92%8C%E5%8F%AF%E5%88%A9%E7%94%A8%E7%9A%84%E7%89%A9%E7%90%86%E7%BA%BF%E7%B4%A2%0A%0A%E5%8F%82%E8%80%83%E7%AD%94%E6%A1%88%E5%92%8C%E6%A0%B8%E9%AA%8C%E6%96%B9%E5%BC%8F%EF%BC%88%E4%BB%85%E7%A7%81%E4%B8%8B%E6%8F%90%E4%BE%9B%EF%BC%89%0A%0A%E7%B4%A0%E6%9D%90%E6%9D%A5%E6%BA%90%E5%8F%8A%E4%BD%BF%E7%94%A8%E6%9D%83%E9%99%90%0A%0A%E7%BD%B2%E5%90%8D%E5%81%8F%E5%A5%BD%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89%0A)，将题面和作答素材与答案及核验依据分开。请勿在公开 Issue 中上传答案或原始文件。
+
+[投稿说明与示例](CONTRIBUTING.md#中文投稿说明) · [浏览社区提案](https://github.com/inverse-world/InverseWorld/issues?q=is%3Aissue%20%22Problem%20idea%22%20in%3Atitle)
+
+## 功能与计划
+
+- [x] 在[项目主页](https://inverse-world.github.io/InverseWorld/)体验样题，比较八个模型的表现。
+- [x] 用[评测工具](docs/evaluation.zh-CN.md)在本地运行评测、断点续跑和自动评分。
+- [x] 通过 GitHub 表单提交题目构想或功能建议。
+
+**TODO · 欢迎讨论**
+
+- [ ] 基于社区提出的新物理线索扩展任务族。
+- [ ] 提供本地检查工具，提示文件名、元数据或音视频轨道中可能泄露答案的内容。
+- [ ] 支持社区提交可复现的模型评测结果，供排行榜审核。
+
+[提交功能建议](https://github.com/inverse-world/InverseWorld/issues/new?template=feature-request.yml) · [查看现有 Issue](https://github.com/inverse-world/InverseWorld/issues)
 
 ## 快速开始
 
@@ -105,3 +136,21 @@ python run.py --backend gateway --check
 逐条得分见 `scores.jsonl`，汇总指标见 `summary.csv`。报告成绩前，请检查 `pending.csv` 中是否还有待复核的作答。
 
 [复核与重新评分](docs/evaluation.zh-CN.md#复核与重新评分) · [汇总与导出结果](docs/evaluation.zh-CN.md#汇总与导出) · [Harness 配置](native/README.zh-CN.md)
+
+## 引用
+
+如果你的研究使用了 InverseWorld，欢迎引用我们的[论文](paper.pdf)。可在[官网复制 BibTeX](https://inverse-world.github.io/InverseWorld/#citation)，也可[下载 .bib 文件](https://inverse-world.github.io/InverseWorld/assets/inverseworld.bib)。
+
+```bibtex
+@misc{zheng2026inverseworld,
+  title  = {{InverseWorld}: Can {AI} Solve Seemingly Impossible
+            Inverse Problems in the Physical World?},
+  author = {Zheng, Congmin and Zhu, Jiachen and Shan, Rong and
+            Lin, Yidan and Chen, Jingru and Lin, Yuhao and
+            Ma, Xinbei and Li, Jiaze and Zhang, Weimin and
+            Yao, Zhiyuan and Zhou, Chenyu and Yu, Yong and
+            Liu, Weiwen and Lin, Jianghao and Zhang, Weinan},
+  year   = {2026},
+  howpublished = {\url{https://inverse-world.github.io/InverseWorld/}}
+}
+```

@@ -1,0 +1,73 @@
+cff-version: 1.2.0
+message: "If you use InverseWorld, please cite the paper below."
+title: InverseWorld
+type: software
+url: "https://inverse-world.github.io/InverseWorld/"
+repository-code: "https://github.com/inverse-world/InverseWorld"
+authors:
+  - family-names: Zheng
+    given-names: Congmin
+  - family-names: Zhu
+    given-names: Jiachen
+  - family-names: Shan
+    given-names: Rong
+  - family-names: Lin
+    given-names: Yidan
+  - family-names: Chen
+    given-names: Jingru
+  - family-names: Lin
+    given-names: Yuhao
+  - family-names: Ma
+    given-names: Xinbei
+  - family-names: Li
+    given-names: Jiaze
+  - family-names: Zhang
+    given-names: Weimin
+  - family-names: Yao
+    given-names: Zhiyuan
+  - family-names: Zhou
+    given-names: Chenyu
+  - family-names: Yu
+    given-names: Yong
+  - family-names: Liu
+    given-names: Weiwen
+  - family-names: Lin
+    given-names: Jianghao
+  - family-names: Zhang
+    given-names: Weinan
+preferred-citation:
+  type: generic
+  title: "InverseWorld: Can AI Solve Seemingly Impossible Inverse Problems in the Physical World?"
+  year: 2026
+  url: "https://inverse-world.github.io/InverseWorld/"
+  authors:
+    - family-names: Zheng
+      given-names: Congmin
+    - family-names: Zhu
+      given-names: Jiachen
+    - family-names: Shan
+      given-names: Rong
+    - family-names: Lin
+      given-names: Yidan
+    - family-names: Chen
+      given-names: Jingru
+    - family-names: Lin
+      given-names: Yuhao
+    - family-names: Ma
+      given-names: Xinbei
+    - family-names: Li
+      given-names: Jiaze
+    - family-names: Zhang
+      given-names: Weimin
+    - family-names: Yao
+      given-names: Zhiyuan
+    - family-names: Zhou
+      given-names: Chenyu
+    - family-names: Yu
+      given-names: Yong
+    - family-names: Liu
+      given-names: Weiwen
+    - family-names: Lin
+      given-names: Jianghao
+    - family-names: Zhang
+      given-names: Weinan

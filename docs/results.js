@@ -16,7 +16,8 @@ const sets=['Overall','Easy','Medium','Hard'],counts=[100,33,32,35];
 const fields=['SR','Avg. score'],fullFields=['success rate','average score'];
 const ids=systems.map((_,i)=>i), highs=ids.map(j=>Math.max(...systems.map(r=>r[j+2])));
 const media=matchMedia('(max-width:1030px)');
-const logo=i=>'<svg class="vendor" aria-hidden="true" viewBox="34 '+([220,349,477,606,784,913,1042,1171][i]-17)+' 34 34"><use href="#model-source"/></svg>';
+const vendors=['openai','claude','openai','deepseek','kimi','minimax','qwen','glm'];
+const logo=i=>'<svg class="vendor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#model-'+vendors[i]+'"/></svg>';
 let sortKey=2, desc=true, current=0;
 $('#split-picker').innerHTML=sets.map((name,i)=>'<button type="button" data-group="'+i+'">'+name+'</button>').join('');
 function table(){
@@ -66,25 +67,46 @@ const charts=[
  {title:'Total tokens',unit:'millions',start:705,end:1220,x:[755,944,760,1190,915,1002,889,1032],
   ticks:[[768,'100'],[847,'200'],[952,'500'],[1031,'1,000'],[1111,'2,000'],[1190,'4,000']]}
 ];
-const pointLabels=[[13,5,'start'],[0,-16,'middle'],[13,4,'start'],[-13,4,'end'],[-13,4,'end'],[6,-16,'middle'],[0,26,'middle'],[0,26,'middle']];
+// Each plot keeps the original data coordinates. Position the names separately
+// so glyphs never need an SVG stroke or paint-order to mask the grid.
+const labelSides=['right','above','right','left','left','left','below','below'];
 function plot(ch,index){
- const X=v=>+(54+(v-ch.start)*477/(ch.end-ch.start)).toFixed(2), Y=s=>+(275-(s-20)*5.35).toFixed(2);
  const id='ch'+index, title=ch.title+' ('+ch.unit+')';
- let html='<figure><svg viewBox="0 0 560 314" role="group" aria-labelledby="'+id+'"><text class="ylabel" transform="translate(13 154) rotate(-90)" text-anchor="middle">Average score</text>';
+ const buttons=ch.x.map((vx,i)=>{
+  if(vx===null)return '';
+  const s=systems[i],name=i===3?'DeepSeek-V4.1-Flash':s[0];
+  const side=index===1&&i===5?'right':labelSides[i];
+  return '<button type="button" class="point '+side+'" data-model="'+i+'" aria-pressed="false" aria-label="'+s[0]+', average score '+s[3].toFixed(2)+'">'+logo(i)+'<span class="point-name">'+name+'</span></button>';
+ }).join('');
+ return '<figure><div class="plot-area" role="group" aria-labelledby="'+id+'"><svg class="axes" aria-hidden="true"></svg>'+buttons+'</div><figcaption id="'+id+'">'+title+'</figcaption></figure>';
+}
+function layout(area,ch){
+ const w=area.clientWidth,h=area.clientHeight;
+ if(!w||!h)return;
+ const left=Math.round(Math.min(56,Math.max(36,w*.102))),right=w-Math.round(Math.max(14,w*.053)),bottom=h-32;
+ const X=v=>left+(v-ch.start)*(right-left)/(ch.end-ch.start),Y=s=>bottom-(s-20)*(bottom-55)/40;
+ let axes='<text class="ylabel" transform="translate('+Math.round(left*.26)+' '+((bottom+24)/2)+') rotate(-90)" text-anchor="middle">Average score</text>';
  for(let y=20; y<=60; y+=10){
-  html+='<line x1="54" x2="531" y1="'+Y(y)+'" y2="'+Y(y)+'" class="gridline"/><text x="42" y="'+(Y(y)+5)+'" text-anchor="end">'+y+'</text>';
+  axes+='<line x1="'+left+'" x2="'+right+'" y1="'+Y(y)+'" y2="'+Y(y)+'" class="gridline"/><text x="'+(left-7)+'" y="'+Y(y)+'" dy=".34em" text-anchor="end">'+y+'</text>';
  }
- html+='<path d="M54 28V275H531" class="axis"/>';
- ch.ticks.forEach(([vx,txt])=>{const x=X(vx);html+='<path class="axis" d="M'+x+' 275v5"/><text x="'+x+'" y="298" text-anchor="middle">'+txt+'</text>'});
- ch.x.forEach((vx,i)=>{
-  if(vx===null)return;
-  const [dx,dy,alignment]=pointLabels[i],s=systems[i],x=X(vx),y=Y(s[3]);
-  html+='<g class="point" data-model="'+i+'" tabindex="0" role="button" aria-pressed="false" aria-label="'+s[0]+', average score '+s[3].toFixed(2)+'" transform="translate('+x+' '+y+')"><circle r="16" fill="transparent"/><circle class="ring" r="11"/><circle class="dot" r="6.5"/><text x="'+dx+'" y="'+dy+'" text-anchor="'+alignment+'">'+(i===3?'DeepSeek-V4.1-Flash':s[0])+'</text></g>';
+ axes+='<path d="M'+left+' 23V'+bottom+'H'+right+'" class="axis"/>';
+ ch.ticks.forEach(([vx,txt])=>{const x=X(vx);axes+='<path class="axis" d="M'+x+' '+bottom+'v5"/><text x="'+x+'" y="'+(bottom+23)+'" text-anchor="middle">'+txt+'</text>'});
+ area.querySelector('.axes').innerHTML=axes;
+ area.querySelectorAll('.point').forEach(p=>{
+  const i=+p.dataset.model;
+  if(i===0)p.classList.toggle('below-start',w<430);
+  p.style.left=X(ch.x[i])+'px';
+  p.style.top=Y(systems[i][3])+'px';
  });
- return html+'</svg><figcaption id="'+id+'">'+title+'</figcaption></figure>';
 }
 const plots=$('#plots'),inspector=$('#plot-inspect'),clear=$('#clear-focus'),empty=inspector.textContent;
 plots.innerHTML=charts.map(plot).join('');
+$$('.plot-area').forEach((area,index)=>{
+ const draw=()=>layout(area,charts[index]);
+ draw();
+ if('ResizeObserver' in window)new ResizeObserver(draw).observe(area);
+ else window.addEventListener('resize',draw);
+});
 let selected=null;
 function highlight(i){
  plots.classList.toggle('highlight',i!==null);
@@ -99,7 +121,7 @@ $$('.point').forEach(p=>{
  p.onfocus=()=>{if(p.matches(':focus-visible'))highlight(i)};
  p.onblur=()=>highlight(selected);
  p.onclick=()=>{selected=selected===i?null:i;highlight(selected)};
- p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.onclick()}if(e.key==='Escape'){selected=null;highlight(null)}};
+ p.onkeydown=e=>{if(e.key==='Escape'){selected=null;highlight(null)}};
 });
 clear.onclick=()=>{selected=null;highlight(null)};
 })();

@@ -78,16 +78,13 @@ all('.film-launch').forEach(btn=>btn.onclick=()=>{
  openDialog('film','InverseWorld');
  const video=document.createElement('video');
  video.controls=true;video.playsInline=true;video.preload='auto';
- video.poster=asset('assets/film-poster.jpg');video.src=asset('assets/InverseWorld.mp4');
+ video.poster=asset('assets/film-poster.jpg');
+ video.src=window.iwAsset?asset('assets/InverseWorld.mp4'):'assets/InverseWorld.mp4?v=6ba52e94';
  video.setAttribute('aria-label','InverseWorld launch film');
  const captions=document.createElement('track');captions.kind='captions';captions.srclang='en';captions.label='English';captions.src=asset('assets/en.vtt');
  video.append(captions);content.append(video);
  $('video',content).play().catch(()=>{});
 });
-$('.plot-open').onclick=()=>{
- openDialog('source-plot','Performance and resource use');
- content.innerHTML='<div class="paper-view"><img alt="Average scores of the eight models against total runtime and total input plus output tokens, on logarithmic horizontal axes." width="1270" height="565" src="'+asset('assets/resource-figure.png')+'"></div><p class="plot-note">Figure 4 from the InverseWorld paper. Both horizontal axes use a logarithmic scale.</p>';
-};
 const visualNames={Q010:['Writing hand with the tip of the pen outside the frame'],Q013:['Hand operating a phone calculator'],Q065:['Flickering light from an unseen film on a curtain'],Q031:['Dry soil with cracks A and B marked'],Q037:['Streetlights and shadows on a tiled plaza'],Q048:['Folded paper'],Q055:['Dots in two rotating hemispheres'],Q057:['A moving point with labeled candidate peg positions']};
 function openTask(id){
  const q=samples.find(o=>o.id===id);if(!q)return;

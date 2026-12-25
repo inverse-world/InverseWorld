@@ -6,15 +6,15 @@ Open `index.html` in a current browser. For a local preview with captions and vi
 
 ## Project links
 
-Edit `links.js` to set the public project URLs. The GitHub link is active. The Hugging Face dataset and arXiv icons stay visible with a “Coming soon” hint while their URL fields are empty. The **Read paper** links open the included PDF independently of arXiv.
+Edit `links.js` to set the public project URLs. The arXiv icon opens the repository's `paper.pdf` until the arXiv record is available. The **Read paper** links open the included copy. The Hugging Face dataset icon displays “Coming soon” while its URL is empty.
 
 ## Content
 
-- `assets/InverseWorld.pdf` contains the 22-page paper used for this edition.
+- `assets/InverseWorld.pdf` contains the 23-page paper from the repository root.
 - `assets/InverseWorld.mp4` is the 32-second, 1080p web version of the launch film. The captions are in `assets/en.vtt`.
 - `catalog.js` indexes 100 questions in 31 task families, grouped by the four recovery targets in Table 2. It includes 12 examples with media. The first four covers illustrate the tasks using artwork from the film. Open an example for the question and evidence. The pendulum interaction is a separate illustration.
 - `results.js` contains the eight rows of Table 3. Download CSV exports all 64 scores in paper order. Select a metric heading to sort. On smaller screens, select a difficulty to switch columns.
-- The interactive resource plots use average scores from Table 3 and horizontal positions from Figure 4. The paper reports the axes on a log scale. The site does not infer exact usage totals from the figure. **View original** opens the supplied figure.
+- The interactive resource plots use average scores from Table 3 and horizontal positions from Figure 4. The paper reports the axes on a log scale. The site does not infer exact usage totals from the figure. Select a model logo or name to highlight that system in both plots. The logos use vector paths from the paper.
 - The coverage graphic groups questions by the highest credit any model earned on its first attempt. The dots represent counts, not question IDs. The follow-up experiments concern GPT-6.3 Astra.
 
 ## Credits

@@ -91,7 +91,7 @@ dialog.zoomed{width:min(95vw,1320px)}
 #scores tbody :is(th,td){border-top:1px solid #71262b1e}
 #scores .model{display:flex;align-items:center;gap:clamp(8px,.77vw,14px);padding:clamp(14px,1.29vw,21px) 5px clamp(14px,1.29vw,21px) 0}
 #scores .rank{font:400 .8em/1 var(--mono);width:2.75vw;max-width:46px;text-align:center;color:#846f66}
-#scores .vendor{width:1.43em;height:1.43em;flex:none;display:block;overflow:hidden;mix-blend-mode:multiply}
+.vendor{width:1.43em;height:1.43em;flex:none;display:block}
 #scores .model-name{font-weight:520;line-height:1.28;overflow-wrap:anywhere;text-align:left}
 #scores .model-name small{display:block;margin-top:.26em;color:var(--muted);font-weight:420;font-size:.84em}
 #scores .number{text-align:center;background-color:rgba(188,33,61,var(--tone));color:#4e2526;font-weight:460;min-width:5.8vw}
@@ -106,24 +106,29 @@ dialog.zoomed{width:min(95vw,1320px)}
 .resource{border-top:1px solid var(--line);margin-top:clamp(47px,4.65vw,84px);padding-top:clamp(46px,4.1vw,70px)}
 .resource h3{font-size:clamp(2.1rem,3.04vw,3.4rem);letter-spacing:-.038em;line-height:1.12}
 .plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4.3%;margin:1.9rem 0 1.65rem}
-.plots svg,.paper-view svg{width:100%;display:block;overflow:hidden}
+.plots figure{min-width:0;container-type:inline-size}
+/* Keep the closest scores at least one full label line apart, including on zoom. */
+.plot-area{position:relative;height:calc(87px + 20.6em);font-size:14px;font-size:clamp(11.5px,5.65px + 2.1cqw,16px);text-size-adjust:100%;-webkit-text-size-adjust:100%}
+.plots .axes{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .plots figcaption{text-align:center;font:490 clamp(1.3rem,1.67vw,1.75rem)/1.25 var(--serif);letter-spacing:-.025em;margin-top:.34rem}
-.plots text{font:400 14px var(--mono);fill:#715953}
-.plots .ylabel{font:440 15px var(--sans);letter-spacing:-.025em}
+.plots text{font:400 .88em var(--mono);fill:#715953}
+.plots .ylabel{font:440 .95em var(--sans)}
 .plots .axis{fill:none;stroke:#9f7c75;stroke-width:1.15}
 .plots .gridline{stroke:#ddcec2;stroke-dasharray:4 5;stroke-width:1}
-.point{cursor:pointer;transition:opacity .17s;touch-action:manipulation}
-.point text{fill:var(--text);font:505 16px var(--sans);letter-spacing:-.033em;stroke:var(--paperlite);stroke-width:5;paint-order:stroke;stroke-linejoin:round}
-.point .dot{fill:var(--wine);stroke:var(--paperlite);stroke-width:2}
-.point .ring{stroke:#ac3446;stroke-width:1.35;opacity:0;fill:none}
+.point{position:absolute;display:flex;justify-content:center;align-items:center;width:1.75em;height:1.75em;margin:-.875em 0 0 -.875em;border-radius:50%;background:var(--paper);font:500 1em/1.24 var(--sans);color:var(--text);transition:opacity .17s;overflow:visible;appearance:none}
+.point .vendor{width:1.37em;height:1.37em}
+.point-name{position:absolute;white-space:nowrap;letter-spacing:normal;background:var(--paper);padding:0 .14em}
+.point.left .point-name{right:100%}
+.point.right .point-name{left:100%}
+.point.above .point-name{bottom:calc(100% + .16em)}
+.point.below .point-name{top:calc(100% + .14em)}
+.point.below-start .point-name{top:calc(100% + .14em);left:0}
 .highlight .point:not(.selected){opacity:.32}
-.point.selected .ring,.point:focus-visible .ring{opacity:1}
-.point.selected text{fill:var(--wine);font-weight:650}
+.point.selected,.point:focus-visible{color:var(--wine);box-shadow:0 0 0 1.25px var(--wine)}
+.point:focus-visible{outline-offset:2px}
 .plot-key{display:flex;align-items:center;justify-content:center;gap:1rem;color:var(--wine);font-size:.94rem;line-height:1.5;letter-spacing:-.019em;text-align:center;min-height:44px}
 #clear-focus{font-size:.875rem;text-decoration:underline;text-underline-offset:3px}
 .plot-note{text-align:center;text-wrap:balance;margin-top:.48rem}
-.paper-view{border:1px solid var(--line);background:white;padding:1.6% 0}
-.source-plot .plot-note{margin-top:1.2rem}
 .explain{display:grid;grid-template-columns: .87fr 1.13fr;align-items:center;gap:6%;padding-bottom:clamp(57px,6.3vw,105px);margin-bottom:clamp(52px,5.6vw,95px);border-bottom:1px solid var(--line)}
 .explain-copy h2{margin:1.6rem 0 .98rem;max-width:8em;font-size:clamp(3.1rem,4.7vw,5rem)}
 .explain-copy em,.method em{color:var(--wine);font-weight:400}
@@ -175,12 +180,10 @@ dialog.film,.film .pop-top{color:var(--text);background:var(--paper);border-colo
  .explain-copy .prose{max-width:36em}
  .experiment{max-width:635px;margin:2.15rem auto 0}
  .plots{gap:2%}
- .point text{font-size:17px}
 }
 @media(max-width:790px){
  .plots{grid-template-columns:1fr;gap:2.1rem}
  .plots figure{max-width:565px;margin-inline:auto;width:100%}
- .resource .rowtitle{gap:.65rem}
  #scores .rank{width:1.7rem}
  #scores .model{gap:.57rem}
  .explain-copy h2{font-size:clamp(2.6rem,7.4vw,3.4rem)}
@@ -202,8 +205,6 @@ dialog.film,.film .pop-top{color:var(--text);background:var(--paper);border-colo
  #scores .value-head{font-size:.78em}#scores .value-head button{gap:.22rem;min-height:36px}
  #scores .model-name small{font-size:.86em}
  .plots{margin:1rem 0 1.2rem}.plots figcaption{font-size:1.25rem}
- .plots text{font-size:17px}.plots .point text{font-size:18px}
- .plots .ylabel{font-size:17px}
  .plot-key{gap:.6rem;font-size:.88rem;flex-wrap:wrap;align-content:center}
  .plot-note,.board-note{font-size:.81rem}
  .exp-top,.exp-bottom{padding:.75rem 1rem;gap:.68rem}
@@ -220,11 +221,9 @@ dialog.film,.film .pop-top{color:var(--text);background:var(--paper);border-colo
  #scores .value-head{font-size:.74em}
  .two-way button{padding-inline:.75rem}
  .splits button{font-size:.8rem}
- .plots .point text{font-size:18px}
 }
 @media(max-width:345px){
  .two-way button{font-size:.8rem}
- #scores .vendor{display:none}
 }
 .sampletitle{scroll-margin-top:1.7rem}
 @media(max-width:790px){

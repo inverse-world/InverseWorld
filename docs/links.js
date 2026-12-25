@@ -1,6 +1,6 @@
-// Set the two URLs when the public links are ready. Empty links stay disabled.
+// Replace the repository PDF URL with the arXiv abstract URL on release.
 window.projectLinks = {
   github: 'https://github.com/inverse-world/InverseWorld',
   dataset: '',
-  arxiv: ''
+  arxiv: 'https://github.com/inverse-world/InverseWorld/blob/main/paper.pdf'
 };

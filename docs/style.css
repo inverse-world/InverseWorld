@@ -121,7 +121,6 @@ h2 em,h3 em{color:var(--wine);font-weight:400}
 .morewrap{margin-top:2.6rem}
 #tasks .explain{margin:clamp(48px,5vw,90px) 0 0;padding:clamp(59px,5.75vw,100px) 0 0;border-top:1px solid var(--hair);border-bottom:none}
 #leaderboard{border-block:1px solid var(--hair);background:var(--paper)}
-.paper-view img{width:100%;height:auto}
 #analysis .coverage,.experiments,.protocol{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:8%}
 .coverage h2{margin:1.4rem 0 .8rem;max-width:9.3em;text-wrap:balance}
 .coverage .prose{max-width:34em}
@@ -242,7 +241,6 @@ h2 em,h3 em{color:var(--wine);font-weight:400}
  .questions summary{font-size:1.11rem}
  .protocol .read-links{gap:.2rem 1.4rem}
  .foot .brand img{width:150px}.foot>div{gap:10px 18px;font-size:.85rem}
- .paper-view{overflow:auto}.paper-view img{min-width:780px}
 }
 @media(max-width:374px){
  .hero-kicker .signal{display:none}

@@ -44,7 +44,10 @@ def arguments(argv):
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     p.add_argument(
-        "--data", type=Path, default=DEFAULT_DATA, help="Directory containing questions.jsonl"
+        "--data",
+        type=Path,
+        default=DEFAULT_DATA,
+        help="Evaluation inputs, or a separate scoring package with --score",
     )
     p.add_argument("--model", help="Chat Completions model ID or API-backed harness profile")
     p.add_argument("--harness", help="Use the model default (native) or Claude Code (cc)")
@@ -120,7 +123,14 @@ def arguments(argv):
         action="store_true",
         help="Prepare one local CLI without credentials or questions",
     )
+    p.add_argument(
+        "--rules-only",
+        action="store_true",
+        help="With --score, ignore saved reviews and annotations",
+    )
     args = p.parse_args(argv)
+    if args.rules_only and not args.score:
+        p.error("--rules-only requires --score")
 
     if args.hf_revision and not args.download_only:
         p.error("Use --hf-revision with --download-only, then run against the local copy.")

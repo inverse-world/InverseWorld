@@ -395,7 +395,7 @@ def main(argv=None):
         if not (args.score / "config.json").is_file():
             raise ValueError("No such run folder")
         with locked(args.score):
-            report = summarize(args.score, args.data)
+            report = summarize(args.score, args.data, rules_only=args.rules_only)
         return 0 if report["complete"] else 2
     cfg = configure(args)
     if args.backend == "native" and not args.check:

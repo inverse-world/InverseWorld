@@ -6,7 +6,7 @@
 
 一根绳子正在摆动，挡板遮住了中间一段。只看露在外面的部分，模型能推断出挡板后面有几根钉子吗？InverseWorld 通过图像、录音和视频，研究模型能在多大程度上利用人类容易忽略或难以解读的线索。
 
-本仓库包含 **API 评测代码、合成示例和通用离线评分工具**。正式题面、作答素材、参考答案、逐题评分规则和历史结果均单独管理。中文版提供使用说明，正式评测仍使用英文题面。
+本仓库包含 **API 评测代码、离线自动评分引擎（`rules-3`）和合成示例**。正式评测使用英文题面，输入数据通过 Hugging Face 单独提供。标准答案、逐题评分规则、评分参数和历史结果由组织者私下管理。
 
 ## 快速开始
 
@@ -113,16 +113,31 @@ python run.py --backend gateway --one-round
 python submit.py runs/demo --data data/demo
 ```
 
-使用合成示例的参考答案进行离线评分，再导出汇总表，全程无需调用模型。
+### 离线评分
+
+已有作答可在本地直接重算，无需 API Key，也不会调用模型。[示例生成脚本](examples/make_demo.py) 会单独生成合成示例的评分包。完成上面的示例评测后，运行以下命令即可评分并导出汇总表。
 
 ```bash
-python run.py --score runs/demo --data data/demo-scoring
+python run.py --score runs/demo --data data/demo-scoring --rules-only
 python collect.py runs/demo --out runs/main.csv
 ```
 
-[示例生成脚本](examples/make_demo.py) 展示了参考答案和评分规则的文件格式。通用评分工具支持精确匹配、别名、数值容差、文本相似度、JSON 字段加权和人工复核。首次复核时，将 `pending.csv` 复制为 `reviews.csv`，在 `score` 列填入 0 到 1 之间的分数，再次执行 `--score`。补充复核时保留已有记录。涉及专用规则的正式题目需要配套的评分程序。
+**正式评测需要匹配的私有评分包。** 使用 GitHub 代码和 Hugging Face 输入数据可以完成模型作答。两者都不含正式题目的标准答案和判分规则。没有评分包时，在状态变为 `ready_for_scoring` 后保留原始结果目录及附件即可。
 
-`collect.py` 可合并多个已完成评分的结果目录。请确保题目及输入、数据版本、评分规则版本和总轮次一致。下表中的指标均以百分比表示，满分指单次作答得分为 1。
+[评分引擎](bench/score.py) 支持文本、结构化回答、序列、几何图形和指定格式的 PNG、MP4 作答，可按规则给满分或部分分。评分包包含 `version.txt` 和 `private/` 下的 `labels.jsonl`、`rules.json`、`policy.json`、`rubric_version.txt`。`policy.json` 指定 `rules-3` 引擎及私有解析参数。旧版通用评分包仍可使用 `generic-v1`。
+
+组织者将私有评分包放在 `data/scoring/`，原始输入保留在 `data/evaluation/`，把下方的 `RUN` 换成结果目录名。涉及图片或视频作答时才需要安装第一行的额外依赖。
+
+```bash
+python -m pip install -r requirements-scoring.txt
+python run.py --score runs/RUN --data data/scoring --rules-only
+```
+
+- `--rules-only` 忽略已有的 `reviews.csv` 和 `annotations.jsonl`。无法判定的作答保留空分，列入 `pending.csv`。退出码 2 表示结果尚未齐全或只有暂定分数。
+- 首次复核时将 `pending.csv` 复制为 `reviews.csv`，在 `score` 列填写 0 到 1 的分数。后续补充时保留旧记录。去掉 `--rules-only` 重新评分即可采用已有裁定。附件无法识别时可能需要复核。视频评分器读取画面中的状态面板，无法独立核实动画与面板是否一致。
+- 重算会更新 `scores.jsonl`、`pending.csv` 和 JSON、CSV 汇总，不修改原始回答。评分产物可能包含参考答案，请勿公开。仅已完成评分的报告会给出正式的 `metrics`。
+
+`collect.py` 可合并已完成评分的结果目录。题目与输入、数据版本、评分规则版本、评分引擎、复核模式和总轮次需一致。下表中的指标均以百分比表示，满分指单次作答得分为 1。
 
 | 指标 | 含义 |
 | --- | --- |

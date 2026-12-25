@@ -1,0 +1,5 @@
+# Local organizer environment only. No extra dependencies for participants.
+-r requirements.txt
+numpy>=1.23,<3
+opencv-python-headless>=4.8,<5
+Pillow>=10.1,<13

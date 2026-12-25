@@ -6,7 +6,7 @@ English · [简体中文](README.zh-CN.md)
 
 A camera records a moving cord, but an obstacle hides part of its path. Can a model infer what lies behind the obstacle from the motion it can see? InverseWorld studies questions like this across images, audio and video.
 
-This repository contains the **API evaluation runner**, a synthetic example and general-purpose offline scoring tools. The benchmark questions, media, reference answers, task-specific grading rules and previous runs are distributed separately.
+The repository includes the **API runner, an offline scoring engine (`rules-3`) and a synthetic demo**. Evaluation inputs are available separately on Hugging Face. The organizers keep the official answers, per-question rules, scoring parameters and historical runs private.
 
 ## Quick start
 
@@ -113,16 +113,31 @@ To prepare a result ZIP **before scoring**, run the following command. It writes
 python submit.py runs/demo --data data/demo
 ```
 
-To grade the demo and export a report without further API calls, run
+### Offline scoring
+
+Once you have responses, scoring runs locally without an API key or model calls. The [demo generator](examples/make_demo.py) creates a separate synthetic scoring package. Score the demo run above and export its results with
 
 ```bash
-python run.py --score runs/demo --data data/demo-scoring
+python run.py --score runs/demo --data data/demo-scoring --rules-only
 python collect.py runs/demo --out runs/main.csv
 ```
 
-The [demo generator](examples/make_demo.py) shows the separate reference format. The generic scorer supports exact answers, aliases, numeric tolerance, text similarity, weighted JSON fields and manual review. For manual items, copy `pending.csv` to `reviews.csv`, fill in scores from 0 to 1, and rerun `--score`. Preserve previous reviews when adding new ones. Benchmark-specific rules require their matching scorer.
+**Official runs require a matching private scoring package.** The GitHub code and Hugging Face inputs let you collect predictions. They do not include the official references or grading rules. Without that package, stop at `ready_for_scoring` and retain the original run and attachments.
 
-`collect.py` accepts multiple completed run directories with comparable inputs, rubric versions and trial counts. All metrics are percentages.
+The [scorer](bench/score.py) supports exact and partial credit for text, structured responses, sequences, geometry and supported PNG/MP4 submissions. It reads `version.txt` and the files under `private/` in the scoring package. These include `labels.jsonl`, `rules.json`, `policy.json` and `rubric_version.txt`. The policy selects `rules-3` and supplies private parser settings. Older generic scoring packages still use `generic-v1`.
+
+For organizers, place the private package in `data/scoring/`, keep the original inputs in `data/evaluation/`, and replace `RUN` with the result directory name. Install the optional visual dependencies when scoring media.
+
+```bash
+python -m pip install -r requirements-scoring.txt
+python run.py --score runs/RUN --data data/scoring --rules-only
+```
+
+- `--rules-only` ignores `reviews.csv` and `annotations.jsonl`. Unresolved cases keep a null score and appear in `pending.csv`. Exit code 2 means the report is incomplete or provisional.
+- To resolve pending cases, copy `pending.csv` to `reviews.csv` on the first review, enter scores from 0 to 1, and preserve previous reviews on later passes. Rerun without `--rules-only` to apply saved decisions. An unreadable attachment can require review. The MP4 extractor reads the displayed state panel and cannot independently verify the animation against it.
+- Re-scoring replaces `scores.jsonl`, `pending.csv` and the JSON/CSV summaries, leaving raw responses unchanged. Keep grading outputs private because they can contain references. Only completed reports have final `metrics`.
+
+`collect.py` combines completed runs with matching inputs, dataset and rubric versions, scoring engine, review mode and trial count. All metrics are percentages.
 
 | Metric | Definition |
 | --- | --- |

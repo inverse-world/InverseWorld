@@ -19,9 +19,12 @@ def collect(folders, output):
             or result.get("api_model", result.get("model")) != cfg["model_name"]
         ):
             raise ValueError(f"{folder}: missing answers or outstanding reviews, rerun --score")
+        sources = ["responses.jsonl", "config.json", "inputs.json", "manifest.json"]
+        if not result.get("rules_only"):
+            sources.extend(("reviews.csv", "annotations.jsonl"))
         if any(
             path.exists() and path.stat().st_mtime_ns > (folder / "summary.json").stat().st_mtime_ns
-            for path in (folder / "reviews.csv", folder / "responses.jsonl", folder / "config.json")
+            for path in (folder / s for s in sources)
         ):
             raise ValueError(f"{folder}: inputs changed; rerun --score")
         inputs = json.loads((folder / "inputs.json").read_text(encoding="utf-8"))
@@ -33,10 +36,13 @@ def collect(folders, output):
             cfg["trials"],
             result.get("rubric_version"),
             result.get("scoring_engine"),
+            result.get("rules_only", False),
             question_set,
         )
         if common is not None and key != common:
-            raise ValueError(f"{folder}: different dataset, rubric version, inputs or trial count")
+            raise ValueError(
+                f"{folder}: different dataset, scorer, review mode, rubric version, inputs or trial count"
+            )
         common = key
         if (
             result.get("run_name", result_name(cfg)) != result_name(cfg)
@@ -47,6 +53,7 @@ def collect(folders, output):
             {
                 "Model + Harness": result_name(cfg),
                 "Scorer": result.get("scoring_engine", ""),
+                "Rules only": result.get("rules_only", False),
                 "Rubric": result.get("rubric_version"),
                 "Model": cfg.get("display_name", cfg["model_name"]),
                 "API model": cfg["model_name"],

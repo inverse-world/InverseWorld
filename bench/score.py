@@ -154,7 +154,58 @@ def metrics(scores, difficulty, trials):
     return out
 
 
-def summarize(folder, dataset):
+def annotations(folder, answers, name):
+    path = folder / "annotations.jsonl"
+    entries = {}
+    if path.is_file():
+        for item in read_jsonl(path):
+            key = item["question_id"], item["trial"]
+            if (
+                key not in answers
+                or key in entries
+                or item["run_name"] != name
+                or item["raw_response"] != answers[key]["raw_response"]
+            ):
+                raise ValueError(f"Stale or misplaced annotation for {key}")
+            entries[key] = item
+    return entries
+
+
+def load_rules(private, ids, version):
+    """A versioned, data-only policy selects rules-3. No code is loaded from a run."""
+    path = private / "rules.json"
+    rules = (
+        json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+        if path.is_file()
+        else {}
+    )
+    policy = private / "policy.json"
+    if not policy.is_file():
+        legacy = {"exact", "aliases", "numeric", "text_similarity", "json_fields", "manual"}
+        if any(rules.get(q, {}).get("type", "manual") not in legacy for q in ids):
+            raise ValueError("Missing private/policy.json for the automatic scorer")
+        return "generic-v1", rules
+    settings = json.loads(policy.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+    if (
+        settings.get("engine") != "rules-3"
+        or not version
+        or settings.get("rubric_version") != version
+    ):
+        raise ValueError("Incompatible scoring engine or rubric version")
+    for qid in ids:
+        item = rules.get(qid)
+        if not item or not item.get("type"):
+            raise ValueError(f"Missing scoring rule for {qid}")
+        defaults = settings.get("types", {}).get(item["type"], {})
+        mode = settings.get("modes", {}).get(item.get("mode"), {})
+        parser = settings.get("parsers", {}).get(item.get("parser"), {})
+        if item.get("parser") and not parser:
+            raise ValueError(f"Missing private parser profile for {qid}")
+        rules[qid] = {**defaults, **mode, **parser, **item}
+    return "rules-3", rules
+
+
+def summarize(folder, dataset, *, rules_only=False):
     cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
     trials, ids = cfg["trials"], cfg["question_ids"]
     version = (dataset / "version.txt").read_text(encoding="utf-8").strip()
@@ -170,14 +221,13 @@ def summarize(folder, dataset):
         if label["question_id"] in labels:
             raise ValueError("Duplicate label")
         labels[label["question_id"]] = label
-    rules_path = dataset / "private/rules.json"
-    rules = json.loads(rules_path.read_text(encoding="utf-8")) if rules_path.is_file() else {}
     rubric_path = dataset / "private/rubric_version.txt"
     rubric_version = (
         rubric_path.read_text(encoding="utf-8").strip() if rubric_path.exists() else None
     )
     if not ids or len(set(ids)) != len(ids) or type(trials) is not int or trials < 1:
         raise ValueError("Invalid question set or trial count")
+    engine, rules = load_rules(dataset / "private", ids, rubric_version)
     inputs = json.loads((folder / "inputs.json").read_text(encoding="utf-8"))
     for qid in ids:
         if qid not in labels or qid not in inputs:
@@ -187,11 +237,11 @@ def summarize(folder, dataset):
             and labels[qid]["prompt"].strip() != inputs[qid]["prompt"].strip()
         ):
             raise ValueError(f"Prompt changed for {qid}")
-        kind = rules.get(qid, {}).get("type", "manual")
-        if kind not in {"exact", "aliases", "numeric", "text_similarity", "json_fields", "manual"}:
-            raise ValueError(
-                f"{qid}: {kind!r} is not a public scoring rule. Use the matching organizer scorer."
-            )
+        if engine == "rules-3" and not all(
+            isinstance(labels[qid].get(s), str) and labels[qid][s].strip()
+            for s in ("answer", "prompt", "rubric")
+        ):
+            raise ValueError(f"Incomplete reference for {qid}")
     difficulty = {q: labels.get(q, {}).get("difficulty") for q in ids}
     answers = {}
     wanted = [(q, n) for q in ids for n in range(1, trials + 1)]
@@ -203,7 +253,15 @@ def summarize(folder, dataset):
         if row["status"] != "success" or not row["raw_response"].strip():
             raise ValueError(f"Invalid response {key}")
         answers[key] = row
-    reviews = read_reviews(folder / "reviews.csv", rubric_version, result_name(cfg))
+    reviews = (
+        {} if rules_only else read_reviews(folder / "reviews.csv", rubric_version, result_name(cfg))
+    )
+    evidence = (
+        annotations(folder, answers, result_name(cfg))
+        if engine == "rules-3" and not rules_only
+        else {}
+    )
+    storage = None
     if not set(reviews) <= answers.keys():
         raise ValueError("Unexpected review without a matching answer")
     rows, pending = [], []
@@ -219,8 +277,21 @@ def summarize(folder, dataset):
         text = answers[key]["raw_response"]
         rule = rules.get(qid, {})
         label = labels.get(qid, {})
-        suggested, note = grade(text, label, rule)
-        detail = ""
+        extraction = None
+        if engine == "generic-v1":
+            suggested, note = grade(text, label, rule)
+            detail = ""
+        elif rule.get("paths") or (rule.get("video") and rule["type"] == "route"):
+            from .artifact_rules import evaluate, roots
+
+            if storage is None:
+                storage = roots(folder, dataset)
+            result, extraction = evaluate(key, answers[key], inputs[qid], rule, storage)
+            suggested, detail, note = result
+        else:
+            from .rulebased import score
+
+            suggested, detail, note = score(text, label, rule, evidence.get(key))
         if suggested is not None and not 0 <= suggested <= 1:
             raise ValueError(f"Invalid calculated score for {key}")
         auto = None if note else suggested
@@ -239,7 +310,13 @@ def summarize(folder, dataset):
         needs_review = bool(note) and reviewer is None
         estimate = suggested if needs_review else value
         if needs_review:
-            files = answers[key].get("output_files", [])
+            files = (
+                (extraction or {}).get("files")
+                or evidence.get(key, {}).get("files")
+                or answers[key].get("output_files", [])
+            )
+            if not isinstance(files, list) or not all(isinstance(f, str) for f in files):
+                files = []
             pending.append(
                 {
                     "question_id": qid,
@@ -277,6 +354,10 @@ def summarize(folder, dataset):
                 "rubric_version": rubric_version,
             }
         )
+        if extraction is not None:
+            rows[-1]["extraction"] = extraction
+        if rule.get("parser"):
+            rows[-1]["parser"] = rule["parser"]
     write_jsonl(folder / "scores.jsonl", rows)
     save_csv(
         folder / "pending.csv",
@@ -321,7 +402,9 @@ def summarize(folder, dataset):
         "metrics": None,
         "provisional_metrics": None,
     }
-    report["scoring_engine"] = "generic-v1"
+    report["scoring_engine"] = engine
+    report["rules_only"] = rules_only
+    report["visual_automatic"] = sum(r["source"] == "rule" and "extraction" in r for r in rows)
     comparable = not report["unclassified"] and len(report["resolved_models"]) <= 1
     if sum(map(len, scores.values())) == len(wanted):
         key = "metrics" if not pending and comparable else "provisional_metrics"
@@ -352,7 +435,7 @@ def summarize(folder, dataset):
             "pending",
         )
     }
-    summary["scoring_engine"] = report["scoring_engine"]
+    summary.update({k: report[k] for k in ("scoring_engine", "rules_only", "visual_automatic")})
     summary.update(report["metrics"] or report["provisional_metrics"] or {})
     save_csv(folder / "summary.csv", list(summary), [summary])
     print(" | ".join(f"{k}={v}" for k, v in summary.items()))

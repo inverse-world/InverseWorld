@@ -24,6 +24,9 @@ dist/
 inputs.json
 config.json
 rules.json
+policy.json
+rubric_version.txt
+media.local.json
 summary.json
 *.mp4
 *.mov

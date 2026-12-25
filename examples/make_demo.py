@@ -44,6 +44,7 @@ def make_demo(root):
     }
     label = {
         "question_id": "demo",
+        "prompt": question["prompt"],
         "answer": "RIGHT",
         "difficulty": "easy",
         "rubric": "Exact final line.",
@@ -51,7 +52,11 @@ def make_demo(root):
     (dataset / "questions.jsonl").write_text(json.dumps(question) + "\n", encoding="utf-8")
     (scoring / "private/labels.jsonl").write_text(json.dumps(label) + "\n", encoding="utf-8")
     (scoring / "private/rules.json").write_text(
-        json.dumps({"demo": {"type": "exact"}}) + "\n", encoding="utf-8"
+        json.dumps({"demo": {"type": "literal"}}) + "\n", encoding="utf-8"
+    )
+    (scoring / "private/rubric_version.txt").write_text("synthetic-v1\n", encoding="utf-8")
+    (scoring / "private/policy.json").write_text(
+        json.dumps({"engine": "rules-3", "rubric_version": "synthetic-v1"}) + "\n", encoding="utf-8"
     )
     print(f"Example inputs in {dataset}. Offline grading files in {scoring}.")
 

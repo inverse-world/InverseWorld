@@ -1,5 +1,6 @@
 """Check media ordering, endpoint selection, and the public collection workflow."""
 
+import csv
 import json
 import os
 import shutil
@@ -121,9 +122,25 @@ class TestAPI(unittest.TestCase):
                             "demo/summary.json",
                         },
                     )
-                self.assertEqual(run.main(["--score", str(out), "--data", "data/demo-scoring"]), 0)
+                score = ["--score", str(out), "--data", "data/demo-scoring"]
+                self.assertEqual(run.main(score + ["--rules-only"]), 0)
+                report = json.loads((out / "summary.json").read_text())
+                self.assertEqual(report["scoring_engine"], "rules-3")
+                self.assertTrue(report["rules_only"])
                 collect.collect([out], Path("runs/main.csv"))
                 self.assertEqual(len(requests), 1)
-                self.assertIn("100.0", Path("runs/main.csv").read_text())
+                with Path("runs/main.csv").open(encoding="utf-8-sig", newline="") as f:
+                    self.assertEqual(float(next(csv.DictReader(f))["Avg. Score"]), 100)
+
+                # A later review must not influence the automatic score.
+                (out / "reviews.csv").write_text(
+                    "question_id,trial,score,rubric_version,run_name\n"
+                    f"demo,1,0.5,synthetic-v1,{report['run_name']}\n",
+                    encoding="utf-8",
+                )
+                self.assertEqual(run.main(score), 0)
+                self.assertEqual(json.loads((out / "scores.jsonl").read_text())["score"], 0.5)
+                self.assertEqual(run.main(score + ["--rules-only"]), 0)
+                self.assertEqual(json.loads((out / "scores.jsonl").read_text())["score"], 1)
             finally:
                 os.chdir(old)

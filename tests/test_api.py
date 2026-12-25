@@ -83,6 +83,72 @@ class TestAPI(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_grade_only_after_final_round_and_retry_without_model(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            make_demo(root)
+            data, out = root / "demo", root / "run"
+            revision = "a" * 40
+            (data / ".inverseworld-revision").write_text(revision)
+            calls = []
+            downloads = []
+
+            def fetch(folder, revision, *, grading):
+                self.assertTrue(grading)
+                downloads.append(folder)
+                if len(downloads) == 1:
+                    raise ValueError("Connection lost")
+                for name in ("questions.jsonl", "version.txt"):
+                    shutil.copy(data / name, folder)
+                dest = folder / "annotations"
+                dest.mkdir()
+                source = root / "demo-scoring/private"
+                for name in ("policy.json", "rules.json", "rubric_version.txt"):
+                    shutil.copy(source / name, dest)
+                (dest / "answers.jsonl").write_text(
+                    json.dumps({"question_id": "demo", "answer": "RIGHT"})
+                )
+                (dest / "rubrics.jsonl").write_text(
+                    json.dumps(
+                        {"question_id": "demo", "difficulty": "easy", "rubric": "Exact final line."}
+                    )
+                )
+
+            with (
+                patch("bench.dataset._fetch", side_effect=fetch),
+                mock_api(iter(["RIGHT", "LEFT"]), calls) as url,
+            ):
+                args = [
+                    "--backend",
+                    "gateway",
+                    "--model",
+                    "fixture",
+                    "--base-url",
+                    url,
+                    "--data",
+                    str(data),
+                    "--out",
+                    str(out),
+                    "--trials",
+                    "2",
+                    "--one-round",
+                ]
+                retry = ["--score", str(out), "--data", str(data), "--rules-only"]
+                self.assertEqual(run.main(args), 0)
+                with self.assertRaisesRegex(ValueError, "Finish all"):
+                    run.main(retry)
+                self.assertFalse(downloads)
+                with self.assertRaisesRegex(ValueError, "Answers saved"):
+                    run.main(args)
+                self.assertEqual(run.main(retry), 0)
+                self.assertEqual(run.main(args), 0)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(downloads), 2)
+            self.assertFalse(any(p.exists() for p in downloads))
+            report = json.loads((out / "summary.json").read_text())
+            self.assertEqual(report["metrics"]["Pass@1"], 50)
+            self.assertEqual(report["hf_revision"], revision)
+
     def test_submit_then_grade_without_extra_requests(self):
         with tempfile.TemporaryDirectory() as directory:
             old = Path.cwd()

@@ -12,6 +12,8 @@ settings.local.json
 # Datasets, answer keys and generated outputs
 data/
 private/
+annotations/
+.inverseworld-revision
 runs/
 work/
 outputs/

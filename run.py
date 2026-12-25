@@ -1,4 +1,4 @@
-"""Run independent English multimodal trials or score saved responses offline."""
+"""Run independent English multimodal trials or grade saved responses."""
 
 import datetime
 import json
@@ -22,8 +22,9 @@ from bench.common import (
     write_json,
     write_jsonl,
 )
-from bench.dataset import download
+from bench.dataset import download, grading_revision
 from bench.gateway import Gateway
+from bench.hub_scoring import score_from_hub
 from bench.install import resolve
 from bench.media import prepare
 from bench.native import Native, image_task, inspect_image
@@ -223,6 +224,10 @@ def run_batch(args, cfg, qs, folder):
     if args.backend == "native" and new_run:
         command, cfg["harness_version"] = prepare_native(args, cfg)
     responses = init_run(folder, cfg, manifest)
+    revision = grading_revision(args.data, cfg)
+    if revision and not cfg.get("hf_revision"):
+        cfg["hf_revision"] = revision
+        write_json(folder / "config.json", cfg)
     # A resumed run may use a lower limit without invalidating the original answers.
     cfg["concurrency"] = args.concurrency
     client = None
@@ -335,15 +340,14 @@ def run_batch(args, cfg, qs, folder):
     finally:
         if isinstance(client, Gateway):
             client.close()
-        if (args.data / "private/labels.jsonl").is_file():
-            report = summarize(folder, args.data)
-        else:
-            absent = [
-                {"question_id": q, "trial": n}
-                for n, qids in missing.items()
-                for q in qids
-                if (q, n) not in responses
-            ]
+        absent = [
+            {"question_id": q, "trial": n}
+            for n, qids in missing.items()
+            for q in qids
+            if (q, n) not in responses
+        ]
+        # Save the complete raw run before any network or grading failure.
+        if remaining or not (folder / "summary.json").exists():
             report = {
                 "run_name": cfg["run_name"],
                 "model": cfg["run_name"],
@@ -354,22 +358,47 @@ def run_batch(args, cfg, qs, folder):
                 "answered": len(responses),
                 "expected": len(qs) * args.trials,
                 "missing": absent,
+                "metrics": None,
                 "complete": False,
+                "output_warnings": [
+                    {"question_id": q, "trial": n, "warnings": r["output_warnings"]}
+                    for (q, n), r in responses.items()
+                    if r.get("output_warnings")
+                ],
             }
-            report["output_warnings"] = [
-                {"question_id": q, "trial": n, "warnings": r["output_warnings"]}
-                for (q, n), r in responses.items()
-                if r.get("output_warnings")
-            ]
             write_json(folder / "summary.json", report)
-            print(f"{report['answered']}/{report['expected']} saved.")
-            if not absent:
-                print(f"Results saved locally in {folder}.")
-    if args.one_round and first_round and all((q, first_round) in responses for q in qs):
-        if report["missing"]:
+        print(f"{len(responses)}/{len(qs) * args.trials} saved.")
+
+    if absent:
+        if args.one_round and first_round and all((q, first_round) in responses for q in qs):
             print("Paused after one complete round. Rerun the same command for the next round.")
+            return 0
+        return 2
+
+    print(f"Results saved locally in {folder}.")
+    if args.no_score:
         return 0
-    return 2 if report["missing"] else 0
+    if (args.data / "private/labels.jsonl").is_file():
+        report = summarize(folder, args.data)
+    elif revision:
+        if not remaining:
+            previous = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+            if previous.get("scoring_engine") and previous.get("hf_revision") == revision:
+                print("Already graded. Use --score to recompute scores.")
+                return 0 if previous["complete"] else 2
+        print("All planned responses are saved. Starting automatic scoring.", flush=True)
+        try:
+            report = score_from_hub(folder, args.data, rules_only=True)
+        except (OSError, ValueError, KeyError) as exc:
+            raise ValueError(
+                f"Answers saved. Grading failed: {exc}. Retry with "
+                f'python run.py --score "{folder}" --data "{args.data}" --rules-only'
+            ) from None
+    else:
+        return 0
+    if report["pending"]:
+        print(f"{report['pending']} responses need review. See {folder / 'pending.csv'}.")
+    return 0 if report["complete"] else 2
 
 
 def output_folder(cfg):
@@ -395,7 +424,10 @@ def main(argv=None):
         if not (args.score / "config.json").is_file():
             raise ValueError("No such run folder")
         with locked(args.score):
-            report = summarize(args.score, args.data, rules_only=args.rules_only)
+            if (args.data / "private/labels.jsonl").is_file():
+                report = summarize(args.score, args.data, rules_only=args.rules_only)
+            else:
+                report = score_from_hub(args.score, args.data, rules_only=args.rules_only)
         return 0 if report["complete"] else 2
     cfg = configure(args)
     if args.backend == "native" and not args.check:

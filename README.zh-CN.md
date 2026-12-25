@@ -6,7 +6,7 @@
 
 一根绳子正在摆动，挡板遮住了中间一段。只看露在外面的部分，模型能推断出挡板后面有几根钉子吗？InverseWorld 通过图像、录音和视频，研究模型能在多大程度上利用人类容易忽略或难以解读的线索。
 
-本仓库包含 **API 评测代码、离线自动评分引擎（`rules-3`）和合成示例**。正式评测使用英文题面，输入数据通过 Hugging Face 单独提供。标准答案、逐题评分规则、评分参数和历史结果由组织者私下管理。
+本仓库包含 **API 评测代码、离线自动评分引擎（`rules-3`）和合成示例**。正式评测使用英文题面。[Hugging Face 数据集](https://huggingface.co/datasets/CongminZ/InverseWorld) 将题面、素材与评分文件分开存放。程序在全部计划作答保存后才下载标准答案、Rubric 和评分参数。
 
 ## 快速开始
 
@@ -48,7 +48,7 @@ python run.py --backend gateway --data data/demo --trials 1 --out runs/demo
 
 程序默认读取 [CongminZ/InverseWorld](https://huggingface.co/datasets/CongminZ/InverseWorld)。首次正式评测时，如果 `data/evaluation/` 不存在或为空，程序会自动下载题面和素材。之后运行或断点续跑时，直接复用本地数据。
 
-**访问权限**　数据上传到 Hugging Face 后才能下载。仓库为私有时，需要使用已获读取权限的账号。执行一次 `hf auth login`，或者在环境变量或本地 `.env` 中填写 `HF_TOKEN`。它用于下载题库，调用模型仍使用服务商的 API Key。请妥善保管两种密钥。
+**访问权限**　数据集目前为私有，下载题目和评分文件都需要账号具备读取权限。执行一次 `hf auth login`，或者在环境变量或本地 `.env` 中填写 `HF_TOKEN`。它用于下载题库，调用模型仍使用服务商的 API Key。请妥善保管两种密钥。
 
 如果想先准备数据、检查输入，执行以下命令即可。整个过程不会启动 Harness，也不会调用模型。
 
@@ -57,7 +57,7 @@ python run.py --download-only
 python run.py --backend gateway --check
 ```
 
-`--check` 始终离线运行。数据暂未上线时，可直接使用已有的本地评测包。如果需要复现某个版本，用 `python run.py --download-only --hf-revision TAG_OR_COMMIT --data data/pinned` 将指定标签或提交对应的数据下载到空目录，再为评测命令加上 `--data data/pinned`。下载程序不会覆盖已有文件。
+`--check` 始终离线运行。如果需要复现某个版本，用 `python run.py --download-only --hf-revision TAG_OR_COMMIT --data data/pinned` 将指定标签或提交对应的数据下载到空目录，再为评测命令加上 `--data data/pinned`。下载程序不会覆盖已有文件。
 
 ### 本地目录结构
 
@@ -77,7 +77,7 @@ data/evaluation/
 {"question_id":"demo","prompt":"Which half of the image is blue? End with LEFT or RIGHT.","media":["media/example.png"]}
 ```
 
-请将参考答案和评分文件与评测输入分开存放，并确认素材可以发送给所选服务商。
+请用上述命令单独下载输入。完整克隆 HF 仓库会包含答案。将评分文件和往期结果置于智能体工作目录之外，评测时禁止检索原题和答案。本机命令行工具可能具备当前用户的文件访问权限，需要强制隔离时请使用独立环境。发送素材前请确认具有相应权限。
 
 ```bash
 # 完成当前尚未跑完的一轮。下一轮继续执行同一条命令
@@ -103,41 +103,43 @@ python run.py --backend gateway --one-round
 
 **通过 Harness 调用 API** 时，命令行工具可以在一道题内多次调用模型，每次调用都可能计费。请参阅[中文版 Harness 配置说明](native/README.zh-CN.md)，了解各厂商的密钥、模型 ID 和平台限制。`--check` 只检查本地输入，正式评测前请用少量题目确认服务商支持所需的模态、推理强度和工具。
 
-## 保存结果与离线评分
+## 保存结果与自动评分
 
-每次评测都会生成 `config.json`、`inputs.json`、`responses.jsonl` 和 `summary.json`。每条作答由题号 `question_id` 和轮次 `trial` 共同标识。失败的调用会记入 `errors.jsonl`。结果可能包含题面、模型回答和服务商信息，请妥善保管。
+**正式评测默认自动评分。** 程序按题号和轮次将每条成功作答写入 `responses.jsonl`，并保存 `config.json` 和 `inputs.json`。模型只接收题面和按顺序排列的素材。准备输入、运行 `--check` 或作答尚未收齐时，程序不会下载评分文件。
 
-如需打包结果，请在**全部作答完成后、评分前**执行以下命令。程序会在本地 `submissions/` 下生成 ZIP，不会自动上传。以下命令使用前面生成的示例目录。
+本次所选题目在所有计划轮次都已作答后，程序才从匹配的 HF 版本下载 `annotations/` 到临时目录。核对数据版本、题号、题面和素材顺序后，[评分器](bench/score.py) 在本机计算分数，无需调用裁判模型。评分结束会清理临时目录。使用 `--one-round` 时，只有最后一轮完成才触发评分。加上 `--no-score` 可只保存作答，跳过答案下载。
+
+| 来源 | 作用 |
+| --- | --- |
+| GitHub 评分代码 | 解析模型输出、比较结果，计算满分或部分分 |
+| HF `answers.jsonl` | 每道题的标准答案 |
+| HF `rubrics.jsonl` | 难度及中文评分说明 |
+| HF `rules.json`、`policy.json`、`rubric_version.txt` | 可执行规则、权重、容差、匹配参数和评分版本 |
+
+评分文件都在 `annotations/` 下。拥有数据集读取权限的用户可以查看这些内容。分阶段下载可避免程序将它们放进作答请求。
+
+### 查看结果与重新评分
+
+`scores.jsonl` 保存逐题得分，`summary.json` 和 `summary.csv` 保存汇总指标，`pending.csv` 列出待复核项。无法判定的作答保留空分。退出码 2 表示作答或评分尚未完成，或结果只能暂定。视频评分器读取状态面板，无法独立核实动画与面板是否一致。
+
+如果下载评分文件时网络中断，已保存的作答仍然有效。将 `RUN` 替换为结果目录名，运行以下命令即可重试，无需再次调用模型。使用自定义输入路径时，请附上原来的 `--data` 参数。
 
 ```bash
-python submit.py runs/demo --data data/demo
+python run.py --score runs/RUN --rules-only
 ```
 
-### 离线评分
+自动评分默认忽略已有复核和补充标注。首次复核时，将 `pending.csv` 复制为 `reviews.csv`，在 `score` 列填写 0 到 1 的分数，后续补充时保留已有记录。运行 `python run.py --score runs/RUN` 即可应用复核结果。重算会更新评分文件，原始作答保持不变。
 
-已有作答可在本地直接重算，无需 API Key，也不会调用模型。[示例生成脚本](examples/make_demo.py) 会单独生成合成示例的评分包。完成上面的示例评测后，运行以下命令即可评分并导出汇总表。
+**合成示例**使用单独的本地评分包，无需访问 HF。已有包含 `private/labels.jsonl` 的本地评分包也可通过 `--data` 指定。
 
 ```bash
 python run.py --score runs/demo --data data/demo-scoring --rules-only
 python collect.py runs/demo --out runs/main.csv
 ```
 
-**正式评测需要匹配的私有评分包。** 使用 GitHub 代码和 Hugging Face 输入数据可以完成模型作答。两者都不含正式题目的标准答案和判分规则。没有评分包时，在状态变为 `ready_for_scoring` 后保留原始结果目录及附件即可。
+**结果打包**可在作答完成后、评分前后执行 `python submit.py runs/RUN`。程序在本地生成包含原始作答、作答附件和运行信息的 ZIP，排除评分文件，不会自动上传。复核文件可能包含标准答案，请勿公开。
 
-[评分引擎](bench/score.py) 支持文本、结构化回答、序列、几何图形和指定格式的 PNG、MP4 作答，可按规则给满分或部分分。评分包包含 `version.txt` 和 `private/` 下的 `labels.jsonl`、`rules.json`、`policy.json`、`rubric_version.txt`。`policy.json` 指定 `rules-3` 引擎及私有解析参数。旧版通用评分包仍可使用 `generic-v1`。
-
-组织者将私有评分包放在 `data/scoring/`，原始输入保留在 `data/evaluation/`，把下方的 `RUN` 换成结果目录名。涉及图片或视频作答时才需要安装第一行的额外依赖。
-
-```bash
-python -m pip install -r requirements-scoring.txt
-python run.py --score runs/RUN --data data/scoring --rules-only
-```
-
-- `--rules-only` 忽略已有的 `reviews.csv` 和 `annotations.jsonl`。无法判定的作答保留空分，列入 `pending.csv`。退出码 2 表示结果尚未齐全或只有暂定分数。
-- 首次复核时将 `pending.csv` 复制为 `reviews.csv`，在 `score` 列填写 0 到 1 的分数。后续补充时保留旧记录。去掉 `--rules-only` 重新评分即可采用已有裁定。附件无法识别时可能需要复核。视频评分器读取画面中的状态面板，无法独立核实动画与面板是否一致。
-- 重算会更新 `scores.jsonl`、`pending.csv` 和 JSON、CSV 汇总，不修改原始回答。评分产物可能包含参考答案，请勿公开。仅已完成评分的报告会给出正式的 `metrics`。
-
-`collect.py` 可合并已完成评分的结果目录。题目与输入、数据版本、评分规则版本、评分引擎、复核模式和总轮次需一致。下表中的指标均以百分比表示，满分指单次作答得分为 1。
+`collect.py` 可合并已完成评分的结果目录。题目与输入、数据版本、HF 提交版本、评分规则版本、评分引擎、复核模式和总轮次需一致。下表中的指标均以百分比表示，满分指单次作答得分为 1。
 
 | 指标 | 含义 |
 | --- | --- |

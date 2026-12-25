@@ -36,12 +36,13 @@ def collect(folders, output):
             cfg["trials"],
             result.get("rubric_version"),
             result.get("scoring_engine"),
+            result.get("hf_revision"),
             result.get("rules_only", False),
             question_set,
         )
         if common is not None and key != common:
             raise ValueError(
-                f"{folder}: different dataset, scorer, review mode, rubric version, inputs or trial count"
+                f"{folder}: different dataset, Hub revision, scorer, review mode, rubric version, inputs or trial count"
             )
         common = key
         if (
@@ -53,6 +54,7 @@ def collect(folders, output):
             {
                 "Model + Harness": result_name(cfg),
                 "Scorer": result.get("scoring_engine", ""),
+                "Hub revision": result.get("hf_revision", ""),
                 "Rules only": result.get("rules_only", False),
                 "Rubric": result.get("rubric_version"),
                 "Model": cfg.get("display_name", cfg["model_name"]),

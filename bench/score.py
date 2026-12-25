@@ -205,9 +205,29 @@ def load_rules(private, ids, version):
     return "rules-3", rules
 
 
-def summarize(folder, dataset, *, rules_only=False):
+def read_responses(folder, cfg):
+    ids, trials = cfg["question_ids"], cfg["trials"]
+    if not ids or len(set(ids)) != len(ids) or type(trials) is not int or trials < 1:
+        raise ValueError("Invalid question set or trial count")
+    answers = {}
+    wanted = [(q, n) for q in ids for n in range(1, trials + 1)]
+    allowed = set(wanted)
+    for row in read_jsonl(folder / "responses.jsonl"):
+        key = row["question_id"], row["trial"]
+        if key not in allowed or key in answers or type(key[1]) is not int:
+            raise ValueError(f"Unknown or duplicate response {key}")
+        if row["status"] != "success" or not row["raw_response"].strip():
+            raise ValueError(f"Invalid response {key}")
+        if row.get("run_name", result_name(cfg)) != result_name(cfg):
+            raise ValueError(f"Mixed model or harness at {key}")
+        answers[key] = row
+    return answers, wanted
+
+
+def summarize(folder, dataset, *, rules_only=False, hf_revision=None):
     cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
     trials, ids = cfg["trials"], cfg["question_ids"]
+    answers, wanted = read_responses(folder, cfg)
     version = (dataset / "version.txt").read_text(encoding="utf-8").strip()
     if version != cfg["dataset_version"]:
         raise ValueError("Dataset version differs from the run")
@@ -225,8 +245,6 @@ def summarize(folder, dataset, *, rules_only=False):
     rubric_version = (
         rubric_path.read_text(encoding="utf-8").strip() if rubric_path.exists() else None
     )
-    if not ids or len(set(ids)) != len(ids) or type(trials) is not int or trials < 1:
-        raise ValueError("Invalid question set or trial count")
     engine, rules = load_rules(dataset / "private", ids, rubric_version)
     inputs = json.loads((folder / "inputs.json").read_text(encoding="utf-8"))
     for qid in ids:
@@ -243,16 +261,6 @@ def summarize(folder, dataset, *, rules_only=False):
         ):
             raise ValueError(f"Incomplete reference for {qid}")
     difficulty = {q: labels.get(q, {}).get("difficulty") for q in ids}
-    answers = {}
-    wanted = [(q, n) for q in ids for n in range(1, trials + 1)]
-    allowed = set(wanted)
-    for row in read_jsonl(folder / "responses.jsonl"):
-        key = row["question_id"], row["trial"]
-        if key not in allowed or key in answers or type(key[1]) is not int:
-            raise ValueError(f"Unknown or duplicate response {key}")
-        if row["status"] != "success" or not row["raw_response"].strip():
-            raise ValueError(f"Invalid response {key}")
-        answers[key] = row
     reviews = (
         {} if rules_only else read_reviews(folder / "reviews.csv", rubric_version, result_name(cfg))
     )
@@ -272,8 +280,6 @@ def summarize(folder, dataset, *, rules_only=False):
         if key not in answers:
             missing.append({"question_id": qid, "trial": n})
             continue
-        if answers[key].get("run_name", result_name(cfg)) != result_name(cfg):
-            raise ValueError(f"Mixed model or harness at {key}")
         text = answers[key]["raw_response"]
         rule = rules.get(qid, {})
         label = labels.get(qid, {})
@@ -402,6 +408,8 @@ def summarize(folder, dataset, *, rules_only=False):
         "metrics": None,
         "provisional_metrics": None,
     }
+    if hf_revision:
+        report["hf_revision"] = hf_revision
     report["scoring_engine"] = engine
     report["rules_only"] = rules_only
     report["visual_automatic"] = sum(r["source"] == "rule" and "extraction" in r for r in rows)

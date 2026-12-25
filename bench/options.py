@@ -40,14 +40,14 @@ def choose(items, title, default=None):
 
 def arguments(argv):
     p = argparse.ArgumentParser(
-        description="Run independent multimodal API trials or score saved responses offline.",
+        description="Run independent multimodal API trials or grade saved responses.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     p.add_argument(
         "--data",
         type=Path,
         default=DEFAULT_DATA,
-        help="Evaluation inputs, or a separate scoring package with --score",
+        help="Input directory, or a standalone local grading package with --score",
     )
     p.add_argument("--model", help="Chat Completions model ID or API-backed harness profile")
     p.add_argument("--harness", help="Use the model default (native) or Claude Code (cc)")
@@ -115,13 +115,18 @@ def arguments(argv):
         help="Query the gateway for model IDs, no dataset sent",
     )
     group.add_argument(
-        "--score", type=Path, metavar="RUN", help="Re-score an existing directory offline"
+        "--score", type=Path, metavar="RUN", help="Grade saved responses without calling a model"
     )
     group.add_argument("--profiles", action="store_true", help="Print native profiles offline")
     group.add_argument(
         "--install-only",
         action="store_true",
         help="Prepare one local CLI without credentials or questions",
+    )
+    group.add_argument(
+        "--no-score",
+        action="store_true",
+        help="Stop after saving responses without downloading references",
     )
     p.add_argument(
         "--rules-only",

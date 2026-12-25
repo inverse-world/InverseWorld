@@ -54,8 +54,17 @@ def submit(folder, data=Path("data/evaluation")):
         raise ValueError(
             f"Run incomplete ({len(expected)} missing). Resume with the original command."
         )
-    if summary["status"] != "ready_for_scoring":
-        raise ValueError("Only completed, unscored API responses can be submitted.")
+    # Only transport run metadata. Grading may have added review details to the summary.
+    summary_fields = ("run_name", "model", "api_model", "harness", "reasoning_effort")
+    public_summary = {k: summary[k] for k in summary_fields if k in summary}
+    public_summary.update(
+        status="ready_for_scoring",
+        answered=len(selected) * trial_count,
+        expected=len(selected) * trial_count,
+        missing=[],
+        complete=False,
+    )
+
     if summary.get("output_warnings"):
         print(
             "Check output_warnings in summary.json and note the affected question IDs and rounds."
@@ -66,6 +75,12 @@ def submit(folder, data=Path("data/evaluation")):
         target = Path(tmp) / "submission.zip"
         with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as z:
             for rel in files:
+                if rel == "summary.json":
+                    z.writestr(
+                        folder.name + "/" + rel,
+                        json.dumps(public_summary, ensure_ascii=False) + "\n",
+                    )
+                    continue
                 source = folder / rel
                 if source.resolve() != folder.resolve() / rel or not source.is_file():
                     raise ValueError("Missing file or unsafe path: " + rel)

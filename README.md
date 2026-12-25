@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="paper.pdf"><img src="assets/nav/paper.svg" alt="Paper (PDF)" height="34"></a>
   <a href="https://huggingface.co/datasets/CongminZ/InverseWorld"><img src="assets/nav/dataset.svg" alt="Dataset" height="34"></a>
   <a href="#quick-start"><img src="assets/nav/quick-start.svg" alt="Quick start" height="34"></a>
   <a href="docs/evaluation.md"><img src="assets/nav/guide.svg" alt="Guide" height="34"></a>
@@ -87,7 +88,7 @@ Both routes can incur API charges. Check that your provider supports the require
 | [Agent with tools](native/README.md) | `python run.py --model kimi --official --trials 1` |
 | [Direct Chat Completions](docs/evaluation.md#try-one-api-call) | `python run.py --backend gateway --trials 1` |
 
-The paper's main comparison gives each model **one attempt per question** in its coding environment. The direct route returns text and cannot run local tools or collect generated files. Record the model, harness and media settings alongside every score.
+In the [main experiment](paper.pdf), each model gets **one attempt per question** in its coding environment. The direct route returns text and cannot run local tools or collect generated files. Record the model, harness and media settings alongside every score.
 
 For a three-round experiment, replace `--trials 1` with `--one-round` and repeat the command once per round. Choose a fresh output directory with `--out` when changing the trial count. Rerun the same command to resume. [Run options and data formats →](docs/evaluation.md#run-and-resume)
 

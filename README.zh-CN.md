@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="paper.pdf"><img src="assets/nav/paper.zh-CN.svg" alt="论文（PDF）" height="34"></a>
   <a href="https://huggingface.co/datasets/CongminZ/InverseWorld"><img src="assets/nav/dataset.zh-CN.svg" alt="数据集" height="34"></a>
   <a href="#快速开始"><img src="assets/nav/quick-start.zh-CN.svg" alt="快速开始" height="34"></a>
   <a href="docs/evaluation.zh-CN.md"><img src="assets/nav/guide.zh-CN.svg" alt="评测指南" height="34"></a>
@@ -87,7 +88,7 @@ python run.py --backend gateway --check
 | [使用工具的智能体](native/README.zh-CN.md) | `python run.py --model kimi --official --trials 1` |
 | [直调模型 API](docs/evaluation.zh-CN.md#试跑一道题) | `python run.py --backend gateway --trials 1` |
 
-论文主实验中，每个模型在各自的编程环境中**每题作答一次**。直调 API 只能接收文本回答，无法执行本地工具或回收生成的文件。报告成绩时请同时注明模型、Harness 和素材处理方式。
+[论文](paper.pdf)的主实验中，每个模型在各自的编程环境中**每题作答一次**。直调 API 只能接收文本回答，无法执行本地工具或回收生成的文件。报告成绩时请同时注明模型、Harness 和素材处理方式。
 
 如果计划评测三轮，将 `--trials 1` 换成 `--one-round`，每轮执行一次。更换计划轮数时，用 `--out` 指定新目录。中断后重复原命令即可续跑。[查看轮次设置和输入格式 →](docs/evaluation.zh-CN.md#运行与续跑)
 

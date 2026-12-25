@@ -6,7 +6,7 @@ Open `index.html` in a current browser. For a local preview with captions and vi
 
 ## Project links
 
-The **Dataset** icon opens [InverseWorld on Hugging Face](https://huggingface.co/datasets/CongminZ/InverseWorld). The arXiv icon opens the repository's `paper.pdf` until the arXiv record is available. The **Read paper** links open the included copy. When updating a project URL, edit `links.js` and the corresponding fallback link in `index.html`.
+The **Call for Problems** button jumps to the submission guide on the homepage. Below it, **Paper** opens the included PDF, **Code** opens the [GitHub repository](https://github.com/inverse-world/InverseWorld) and **Data** opens [InverseWorld on Hugging Face](https://huggingface.co/datasets/CongminZ/InverseWorld). The arXiv icon opens the repository's `paper.pdf` until the arXiv record is available. When updating a project URL, edit `links.js` and the corresponding fallback links in `index.html`.
 
 ## Community and citation
 

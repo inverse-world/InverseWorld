@@ -100,7 +100,10 @@ h1{font-size:clamp(90px,10.55vw,193px);line-height:.98;letter-spacing:-.065em;co
 .ctas .primary{box-shadow:0 3px 12px #5c08150c}
 .ctas .outline{background:#fffaf45e;border-color:#a05d5f9c;color:var(--wine)}
 .ctas .outline:hover{background:#f5e7de}
-.facts{justify-content:center;margin:clamp(40px,4vw,74px) auto 0;width:fit-content}
+.hero-links{display:grid;grid-template-columns:repeat(3,1fr);width:min(23.5rem,92%);margin:.75rem auto 0}
+.hero-links a{position:relative;justify-content:center;gap:.5rem}
+.hero-links a+a::before{content:"";position:absolute;left:0;height:1rem;border-left:1px solid #b890807a}
+.facts{justify-content:center;margin:clamp(26px,2.4vw,46px) auto 0;width:fit-content}
 .facts>div{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;position:relative;width:clamp(126px,12vw,216px)}
 .facts>div+div:before{position:absolute;left:0;content:"";height:70%;width:1px;background:#b8908066}
 .facts dd{font-size:clamp(2.25rem,3.1vw,3.56rem);line-height:1;color:var(--wine);letter-spacing:-.045em;font-variant-numeric:lining-nums}
@@ -200,8 +203,12 @@ h2 em,h3 em{color:var(--wine);font-weight:400}
  .subtitle{font-size:clamp(18px,5.25vw,28px);line-height:1.21;margin-top:11px;letter-spacing:-.034em}
  .ctas{gap:10px;margin-top:28px}
  .button{font-size:.89rem;min-height:47px;gap:.45rem;padding-inline:1.02rem}
+ .ctas .button{padding-inline:clamp(9px,3.4vw,16px)}
+ .hero-links{margin-top:.5rem;width:min(20.5rem,92%)}
+ .hero-links a{font-size:.9rem;gap:.4rem}
+ .hero-links .ico{width:17px;height:17px}
  .primary small{font-size:.71rem}
- .facts{width:94%;align-items:flex-start;margin-top:42px}
+ .facts{width:94%;align-items:flex-start;margin-top:25px}
  .facts>div{width:25%;min-width:0}
  .facts dd{font-size:2rem}.facts dt{font-size:clamp(.75rem,3.1vw,.86rem);line-height:1.24;max-width:9em}
  .facts>div+div:before{top:2px;height:36px}
@@ -245,7 +252,8 @@ h2 em,h3 em{color:var(--wine);font-weight:400}
 @media(max-width:374px){
  .hero-kicker .signal{display:none}
  .tools [data-link]{min-width:32px}.hamburger{min-width:32px}
- .cta .button,.ctas .button{font-size:.84rem;padding-inline:12px}
+ .ctas .button{font-size:.84rem;padding-inline:11px}
+ .ctas .primary small{display:none}
  .facts dt{max-width:69px}
  .section h2{font-size:2.05rem}
  .meta{font-size:.59rem}

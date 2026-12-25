@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://huggingface.co/datasets/CongminZ/InverseWorld">Dataset</a> ·
-  <a href="#quick-start">Quick&nbsp;start</a> ·
-  <a href="docs/evaluation.md">Guide</a> ·
-  <a href="#save-and-score">Scoring</a> ·
-  <a href="README.zh-CN.md">中文</a>
+  <a href="https://huggingface.co/datasets/CongminZ/InverseWorld"><img src="assets/nav/dataset.svg" alt="Dataset" height="34"></a>
+  <a href="#quick-start"><img src="assets/nav/quick-start.svg" alt="Quick start" height="34"></a>
+  <a href="docs/evaluation.md"><img src="assets/nav/guide.svg" alt="Guide" height="34"></a>
+  <a href="#save-and-score"><img src="assets/nav/scoring.svg" alt="Scoring" height="34"></a>
+  <a href="README.zh-CN.md"><img src="assets/nav/language.svg" alt="中文" height="34"></a>
 </p>
 
 <p align="center">Can you identify a <strong>film</strong> from light on a curtain? Can you locate a <strong>hidden peg</strong> from a ball’s path?</p>

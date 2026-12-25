@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://huggingface.co/datasets/CongminZ/InverseWorld">数据集</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="docs/evaluation.zh-CN.md">评测指南</a> ·
-  <a href="#保存结果与自动评分">评分方式</a> ·
-  <a href="README.md">English</a>
+  <a href="https://huggingface.co/datasets/CongminZ/InverseWorld"><img src="assets/nav/dataset.zh-CN.svg" alt="数据集" height="34"></a>
+  <a href="#快速开始"><img src="assets/nav/quick-start.zh-CN.svg" alt="快速开始" height="34"></a>
+  <a href="docs/evaluation.zh-CN.md"><img src="assets/nav/guide.zh-CN.svg" alt="评测指南" height="34"></a>
+  <a href="#保存结果与自动评分"><img src="assets/nav/scoring.zh-CN.svg" alt="评分方式" height="34"></a>
+  <a href="README.md"><img src="assets/nav/language.zh-CN.svg" alt="English" height="34"></a>
 </p>
 
 <p align="center">只看窗帘的反光，能认出画面外的<strong>电影</strong>吗？只看小球的轨迹，能找出隐藏的<strong>钉子</strong>吗？</p>

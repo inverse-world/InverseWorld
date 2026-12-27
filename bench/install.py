@@ -295,7 +295,7 @@ def cache_root():
 
 @lru_cache(maxsize=1)
 def mac_image_libs():
-    """Optional read-only packages for the system Python inside the Claude sandbox."""
+    """Optional read-only packages for the system Python inside a per-question sandbox."""
     root = cache_root()
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     python = ["/usr/bin/python3", "-B"]
@@ -349,7 +349,7 @@ def mac_image_libs():
             if target and target.is_dir():  # Another runner may have finished the installation.
                 return str(target)
             print(
-                "Optional Python image libraries unavailable. Claude Code can still use Read and sips.",
+                "Optional Python image libraries unavailable. The system sips command is available.",
                 file=sys.stderr,
             )
             return None
@@ -357,7 +357,8 @@ def mac_image_libs():
 
 def media_tools():
     """Make ffmpeg discoverable for local agents with audio/video, without altering the host PATH."""
-    if shutil.which("ffmpeg"):
+    # Homebrew builds can depend on libraries outside the job read allow-list.
+    if sys.platform != "darwin" and shutil.which("ffmpeg"):
         return None
     root = cache_root()
     target = root / "media-tools"
@@ -406,10 +407,8 @@ def media_tools():
     return str(target)
 
 
-def resolve(name):
-    """Find the requested profile or install only it. No API key required."""
-    root = cache_root()
-    binary = HARNESSES[name].binary
+def managed_entry(name):
+    """Version and relative entry point shared by installation and OS confinement."""
     if name in PACKAGES:
         package, tag, script = PACKAGES[name]
         entry = Path("node_modules") / package / script
@@ -419,9 +418,17 @@ def resolve(name):
         tag, entry = ZCODE[:12], Path("zcode/apps/zcode-cli/packages/cli/dist/zcode.cjs")
     else:
         tag, entry = "release", Path("agy.exe" if WINDOWS else "agy")
+    return tag, entry
+
+
+def resolve(name):
+    """Find the requested profile or install only it. No API key required."""
+    root = cache_root()
+    binary = HARNESSES[name].binary
+    tag, entry = managed_entry(name)
     target = root / f"{binary}-{tag}"
-    # Use a pinned Claude binary and a known MiniMax runtime for the macOS media sandbox.
-    managed = name == "claude" or (name == "minimax" and sys.platform == "darwin")
+    # The macOS sandbox grants read access only to the selected managed CLI tree.
+    managed = name == "claude" or (name != "antigravity" and sys.platform == "darwin")
     installed = None if managed else shutil.which(binary)
     if (
         not target.exists()

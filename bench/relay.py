@@ -7,6 +7,11 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
+if __package__:
+    from .tools import ToolLedger
+else:
+    from tools import ToolLedger
+
 # One release can be served under either its gateway ID or its Ark ID.
 # Match the exact dated release only, and keep the raw IDs for audit.
 DEEPSEEK_1214 = "deepseek-v4.1-flash-1214"
@@ -24,6 +29,7 @@ class Relay:
         self.spec = spec
         self.token = secrets.token_urlsafe(30)
         self.trace = []
+        self.tools = ToolLedger()
         self.upstream = urlsplit(spec["base"])
         self.last_status = None
         self.claude = None
@@ -133,6 +139,8 @@ class Relay:
         return result
 
     def forward(self, handler, data):
+        # Keep original Messages blocks until their structured error flags are counted.
+        original = data.get("messages") or []
         if self.claude:
             cli_stream = bool(data.get("stream"))
             data = self.claude.request(data)
@@ -178,6 +186,10 @@ class Relay:
             and "respond_in_schema" in event["tools"]
         )
         event["permission_check"] = permission_check
+        if not permission_check:
+            self.tools.observed = True
+            for msg in original:
+                self.tools.message(msg, source=self.spec["name"])
         if effort != "provider-default" and not permission_check:
             data["reasoning_effort"] = effort
             for field, key in (

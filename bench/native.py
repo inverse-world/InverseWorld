@@ -129,18 +129,16 @@ class Native:
                     )
                 from .media import AUDIO, IMAGE, VIDEO
 
-                if any(Path(f).suffix in (*AUDIO, *VIDEO, ".zip") for f in files):
+                if any(Path(f).suffix.lower() in (*AUDIO, *VIDEO, ".zip") for f in files):
                     from .install import media_tools
 
                     with self._tools_lock:
                         spec["media_bin"] = media_tools()
-                if spec["name"] == "minimax" and sys.platform == "darwin":
-                    spec["isolated_media"] = any(
-                        Path(f).suffix in (*AUDIO, *VIDEO, ".zip") for f in files
-                    )
-                if spec["name"] == "claude" and sys.platform == "darwin":
+                if spec["name"] != "antigravity" and sys.platform == "darwin":
                     spec["isolated_media"] = True
-                    if any(Path(f).suffix in (*IMAGE, *VIDEO, ".zip") for f in files):
+                    if any(
+                        Path(f).suffix.lower() in (*IMAGE, *AUDIO, *VIDEO, ".zip") for f in files
+                    ):
                         from .install import mac_image_libs
 
                         with self._tools_lock:
@@ -227,6 +225,8 @@ class Native:
                 f"{worker.with_name('profiles.py')}:/profiles.py:ro",
                 "-v",
                 f"{worker.with_name('claude.py')}:/claude.py:ro",
+                "-v",
+                f"{worker.with_name('tools.py')}:/tools.py:ro",
                 self.image,
                 "python3",
                 "-I",

@@ -30,6 +30,7 @@ policy.json
 rubric_version.txt
 media.local.json
 summary.json
+tool_summary.json
 *.mp4
 *.mov
 *.wav

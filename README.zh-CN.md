@@ -117,6 +117,7 @@ python run.py --backend gateway --check
 | 配置说明 | 全部题目各答一次 |
 | --- | --- |
 | [使用工具的智能体](native/README.zh-CN.md) | `python run.py --model kimi --official --trials 1` |
+| [指定模型使用 Claude Code](native/README.zh-CN.md) | `python run.py --model glm --harness cc --trials 1` |
 | [直调模型 API](docs/evaluation.zh-CN.md#试跑一道题) | `python run.py --backend gateway --trials 1` |
 
 [论文](paper.pdf)的主实验中，每个模型在各自的编程环境中**每题作答一次**。直调 API 只能接收文本回答，无法执行本地工具或回收生成的文件。报告成绩时请同时注明模型、Harness 和素材处理方式。

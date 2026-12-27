@@ -9,9 +9,11 @@ from pathlib import Path
 
 if __package__:
     from .profiles import HARNESSES, MODELS, model_key
+    from .tools import ToolLedger
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from profiles import HARNESSES, MODELS, model_key
+    from tools import ToolLedger
 
 
 def clean_env(home):
@@ -108,7 +110,7 @@ def write_settings(file, obj):
     file.chmod(0o600)
 
 
-def setup(spec, home, cwd):
+def setup(spec, home, cwd, *, confined=False):
     name, key, model, effort = (spec[x] for x in ("name", "key", "model", "effort"))
     binary = HARNESSES[name].binary
     custom = spec.get("base")
@@ -149,20 +151,17 @@ def setup(spec, home, cwd):
             "--bare",
             "--strict-mcp-config",
             "--permission-mode",
-            "acceptEdits",
+            "dontAsk" if confined else "acceptEdits",
+            "--disallowedTools",
+            "AskUserQuestion",
+            "EnterPlanMode",
+            "ExitPlanMode",
         ]
         argv.extend(["--effort", effort])
-        if spec.get("isolated_media"):
-            argv.extend(
-                [
-                    "--allowedTools",
-                    "Bash(python3:*)",
-                    "Bash(python:*)",
-                    "Bash(sips:*)",
-                    "Bash(ffmpeg:*)",
-                    "Bash(file:*)",
-                ]
-            )
+        if confined:
+            # Only pre-authorize local analysis inside an isolated job. Compound
+            # commands, here-documents and redirects need the whole Bash tool.
+            argv.extend(["--allowedTools", "Read", "Glob", "Grep", "Bash", "Write", "Edit"])
         stdin = prompt
     elif name == "antigravity":
         env["GEMINI_API_KEY"] = key
@@ -224,6 +223,7 @@ def setup(spec, home, cwd):
             env.pop("KIMI_MODEL_THINKING_EFFORT")
         else:
             env.update(KIMI_WEB_SEARCH_API_KEY=key, KIMI_WEB_SEARCH_BASE_URL=url + "/tools/search")
+        # Kimi 2.10.2 has its own non-interactive --prompt mode. --auto conflicts with it.
         argv = [binary, "--prompt", prompt, "--output-format", "stream-json"]
     elif name == "qwen":
         env.update(OPENAI_API_KEY=key, OPENAI_MODEL=model, OPENAI_BASE_URL=url)
@@ -235,16 +235,15 @@ def setup(spec, home, cwd):
                 "memory": {"enableManagedAutoMemory": False, "enableManagedAutoDream": False},
             },
         )
-        # Headless Qwen hides the shell unless a command is listed. Only the version
-        # probe is pre-approved. Other invocations go through Qwen’s own classifier.
+        # On a bare host keep Qwen's command classifier enabled.
         argv = [
             binary,
             "--auth-type",
             "openai",
             "--approval-mode",
-            "auto",
+            "yolo" if confined else "auto",
             "--allowed-tools",
-            "run_shell_command(ffmpeg -version)",
+            "run_shell_command" if confined else "run_shell_command(ffmpeg -version)",
             "--model",
             model,
             "--output-format",
@@ -289,7 +288,7 @@ def setup(spec, home, cwd):
             "exec",
             "--no-ptc",
             "--permission",
-            "smart",
+            "full" if confined else "smart",
             "--model",
             selected,
             "--output-format",
@@ -314,7 +313,8 @@ def setup(spec, home, cwd):
             "--patch",
             str(patch),
             "--permission-mode",
-            "workspace-write",
+            # A second sandbox-exec inside our macOS job cannot start.
+            "danger-full-access" if confined else "workspace-write",
             "--approval-policy",
             "never",
             "--json",
@@ -356,6 +356,8 @@ def setup(spec, home, cwd):
             "--output-format",
             "stream-json",
             "--no-color",
+            "--mode",
+            "yolo" if confined else "edit",
             "--disallowed-tools",
             "AskUserQuestion EnterPlanMode ExitPlanMode",
             "--prompt=" + prompt,
@@ -383,10 +385,11 @@ class IncompleteClaudeTurn(ValueError):
     """The CLI did not yield a usable final answer. Only fixed diagnostics go to the runner."""
 
 
-def parse_output(name, stdout):
+def parse_output(name, stdout, tools=None):
+    tools = tools or ToolLedger()
     answer, model, usage, events = "", None, {}, []
     completed = False
-    denials = 0
+    denials = None
     if name == "deepseek":
         # Preserve just the final text, per-step token totals and tool names.
         # Intermediate reasoning, file contents and tool arguments stay transient.
@@ -395,8 +398,7 @@ def parse_output(name, stdout):
                 continue
             event = json.loads(line)
             kind = event.get("type")
-            if kind == "tool_call" and isinstance(event.get("tool"), str):
-                events.append(event["tool"])
+            tools.observe(name, event)
             if kind == "status" and isinstance(event.get("usage"), dict):
                 for key in ("inputTokens", "outputTokens"):
                     count = event["usage"].get(key)
@@ -420,6 +422,8 @@ def parse_output(name, stdout):
         for event in records:
             if not isinstance(event, dict):
                 continue
+            if name != "antigravity":
+                tools.observe(name, event)
             if name == "antigravity" and "event" in event:
                 kind = event["event"]
                 item = event.get(kind) or {}
@@ -431,7 +435,8 @@ def parse_output(name, stdout):
                     continue
                 event = item
             if name == "antigravity":
-                denials = len(event.get("denied_actions") or [])
+                if isinstance(event.get("denied_actions"), list):
+                    denials = len(event["denied_actions"])
                 if denials and not (event.get("response") or "").strip():
                     raise AntigravityPermissionError(
                         "Antigravity denied a tool and returned no answer. Check terminal sandbox availability."
@@ -442,24 +447,23 @@ def parse_output(name, stdout):
                 if event.get("stop_reason") in ("max_tokens", "tool_use"):
                     raise IncompleteClaudeTurn("Claude Code stopped before the final answer.")
                 completed = True
-                denials = len(event.get("permission_denials") or [])
                 answer = visible(event.get("result"))
                 usage = event.get("usage") or usage
                 break
-            if name == "zcode" and event.get("type") == "tool.updated":
-                info = event.get("payload") or {}
-                tool = info.get("toolName")
-                if (
-                    "startedAt" in info
-                    and isinstance(tool, str)
-                    and re.fullmatch(r"[\w.-]{1,100}", tool)
-                ):
-                    events.append(tool)
-                continue
-            if name == "minimax" and event.get("type") == "item.completed":
-                tool = ((event.get("item") or {}).get("toolCall") or {}).get("name")
-                if isinstance(tool, str) and re.fullmatch(r"[\w.-]{1,100}", tool):
-                    events.append(tool)
+            if name != "antigravity" and (
+                event.get("type")
+                in (
+                    "tool.updated",
+                    "item.completed",
+                    "permission.denied",
+                    "permission_denied",
+                    "permission.resolved",
+                    "tool_result",
+                    "tool_call",
+                    "tool_use",
+                )
+                or event.get("role") == "tool"
+            ):
                 continue
             if name == "minimax" and event.get("type") == "exec.completed":
                 result = event.get("result") or {}
@@ -502,17 +506,6 @@ def parse_output(name, stdout):
                             usage[k] = usage.get(k, 0) + block[k]
                 else:
                     usage = block
-            blocks = msg.get("content")
-            if isinstance(blocks, list):
-                for part in blocks:
-                    if isinstance(part, dict) and part.get("type") == "tool_use":
-                        tool = part.get("name")
-                        if isinstance(tool, str) and re.fullmatch(r"[\w.-]{1,100}", tool):
-                            events.append(tool)
-            for call in msg.get("tool_calls") or []:
-                tool = (call.get("function") or call).get("name")
-                if isinstance(tool, str) and re.fullmatch(r"[\w.-]{1,100}", tool):
-                    events.append(tool)
     if name == "minimax" and "inputTokens" in usage:
         usage["inputTokens"] += usage.get("cacheReadTokens", 0)
     if name == "claude" and not completed:
@@ -525,8 +518,11 @@ def parse_output(name, stdout):
         "raw_response": answer,
         "resolved_model": model,
         "output_files": [],
-        "tool_calls": events or None,
-        **({"permission_denials": denials} if name in ("claude", "antigravity") else {}),
+        **(
+            {"tool_calls": events or None, "permission_denials": denials}
+            if name == "antigravity"
+            else tools.result()
+        ),
         "token_usage": {
             "input": usage.get(
                 "input_tokens", usage.get("inputTokens", usage.get("prompt_tokens"))
@@ -538,7 +534,7 @@ def parse_output(name, stdout):
     }
 
 
-def invoke(spec, home, cwd, command):
+def invoke(spec, home, cwd, command, *, container=False):
     if not spec.get("base"):
         if spec["name"] != "antigravity" or spec.get("profile") != "gemini":
             raise ValueError("Missing upstream for this model and harness")
@@ -550,7 +546,9 @@ def invoke(spec, home, cwd, command):
         from relay import Relay
     with Relay(spec) as relay:
         try:
-            record = run_cli(relay.local, home, cwd, command)
+            record = run_cli(
+                relay.local, home, cwd, command, container=container, tools=relay.tools
+            )
         except (subprocess.CalledProcessError, ValueError):
             if relay.last_status and relay.last_status >= 400:
                 raise GatewayStatus(relay.last_status) from None
@@ -561,8 +559,8 @@ def invoke(spec, home, cwd, command):
         resolved = model_key(record.get("resolved_model"))
         if resolved and spec.get("profile") and resolved != spec["profile"]:
             raise ValueError("Upstream returned a different model")
-        if record.get("permission_denials"):
-            record["gateway"]["tool_warnings"].append("CLAUDE_PERMISSION_DENIED")
+        if any(e["status"] == "denied" for e in record.get("tool_events") or []):
+            record["gateway"]["tool_warnings"].append(spec["name"].upper() + "_PERMISSION_DENIED")
         if spec["key"] in json.dumps(record, ensure_ascii=False):
             raise ValueError("Credential detected in result")
         return record
@@ -572,8 +570,9 @@ class GatewayStatus(Exception):
     pass
 
 
-def run_cli(spec, home, cwd, command):
-    env, init, args, stdin = setup(spec, home, cwd)
+def run_cli(spec, home, cwd, command, *, container=False, tools=None):
+    isolated = bool(spec.get("isolated_media"))
+    env, init, args, stdin = setup(spec, home, cwd, confined=isolated or container)
     if (spec.get("base") or "").startswith("http://127.0.0.1:"):
         for var in ("NO_PROXY", "no_proxy"):
             env[var] = (env.get(var, "") + ",localhost,127.0.0.1").strip(",")
@@ -582,7 +581,7 @@ def run_cli(spec, home, cwd, command):
     if command:
         env["PATH"] = str(Path(command[0]).parent) + os.pathsep + env["PATH"]
 
-    if spec.get("isolated_media") and spec["name"] in ("minimax", "claude"):
+    if isolated:
         from .media_sandbox import prepare
 
         command = prepare(home, cwd, command, spec, env)
@@ -603,7 +602,7 @@ def run_cli(spec, home, cwd, command):
     if init:
         run(init, "")
     res = run(args, stdin)
-    record = parse_output(spec["name"], res.stdout)
+    record = parse_output(spec["name"], res.stdout, tools)
     if spec.get("isolated_media"):
         record["media_sandbox"] = "macos-local-python-ffmpeg"
     if spec["key"] in json.dumps(record, ensure_ascii=False):
@@ -614,7 +613,9 @@ def run_cli(spec, home, cwd, command):
 def main():
     os.umask(0o077)
     spec = json.load(sys.stdin)
-    print(json.dumps(invoke(spec, Path.home(), Path.cwd(), None)))
+    if not Path("/.dockerenv").exists():
+        sys.exit("Use run.py for local execution")
+    print(json.dumps(invoke(spec, Path.home(), Path.cwd(), None, container=True)))
 
 
 if __name__ == "__main__":

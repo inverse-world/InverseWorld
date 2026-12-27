@@ -298,15 +298,20 @@ def configure(args):
             runtime="docker" if args.docker else "local",
             reasoning_effort=provider.max_effort,
             tools_enabled=["native tools; web search unverified"],
-            native_adapter_version="2.0",
+            native_adapter_version="2.0" if direct else "2.1",
             custom_route=not args.official,
         )
         if args.harness == "claude":
             cfg["protocol"] = "Claude Code Messages to Chat Completions"
         elif args.harness == "antigravity":
             cfg["protocol"] = "Gemini API"
-        if args.harness in ("claude", "minimax") and not args.docker and sys.platform == "darwin":
-            cfg["media_sandbox"] = "macos-local-python-ffmpeg"
+        if args.harness != "antigravity":
+            cfg["tool_policy"] = "headless-restricted"
+            if args.docker:
+                cfg["tool_policy"] = "docker-workspace"
+            elif sys.platform == "darwin":
+                cfg["media_sandbox"] = "macos-local-python-ffmpeg"
+                cfg["tool_policy"] = "macos-workspace"
     if not cfg["model_name"].strip() or cfg["model_name"].startswith("-"):
         raise ValueError("Invalid model")
     cfg["run_name"] = result_name(cfg)

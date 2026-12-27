@@ -181,6 +181,9 @@ print(json.dumps({'type':'final','text':'sound','reason':{'kind':'completed'}}))
             with (
                 mock_api(iter(["sound"] * 6), calls) as url,
                 patch("bench.install.media_tools", return_value=None),
+                patch("bench.install.mac_image_libs", return_value=None),
+                # The fake CLI is a temporary Python script, not a managed Node package.
+                patch("bench.media_sandbox.prepare", side_effect=lambda home, cwd, cmd, *_: cmd),
                 patch.dict(os.environ, {"GEMINI_API_KEY": "other"}),
                 patch(
                     "run.resolve", return_value=([sys.executable, "-B", str(cli)], "local-test")
@@ -307,6 +310,67 @@ print(json.dumps({'type':'final','text':'sound','reason':{'kind':'completed'}}))
                 "3/3 Success": 0,
             },
         )
+
+    def test_repeated_results_and_denials_count_once(self):
+        # CC emits the failed tool result before reporting its denial in the final event.
+        call = {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "private"}}
+        result = {"type": "tool_result", "tool_use_id": "t1", "is_error": True}
+        denial = {"tool_use_id": "t1", "tool_name": "Bash"}
+        cc = [
+            {"type": "assistant", "message": {"content": [call]}},
+            {"type": "user", "message": {"content": [result]}},
+            {"type": "assistant", "message": {"content": [call]}},
+            {
+                "type": "result",
+                "subtype": "success",
+                "result": "B",
+                "permission_denials": [denial, denial],
+            },
+        ]
+        # ZCode emits started, permission resolution, tool error and batch events.
+        zcode = [
+            {
+                "type": "tool.updated",
+                "payload": {"toolCallId": "t1", "kind": "started", "toolName": "Bash"},
+            },
+            {"type": "permission.resolved", "payload": {"toolCallId": "t1", "decision": "deny"}},
+            {"type": "tool.updated", "payload": {"toolCallId": "t1", "kind": "error"}},
+            {"type": "tool.updated", "payload": {"kind": "batch"}},
+            {"type": "result", "response": "B"},
+        ]
+        for name, events in (("claude", cc), ("zcode", zcode)):
+            row = parse_output(name, "\n".join(map(json.dumps, events)))
+            self.assertEqual(row["tool_events"], [{"name": "Bash", "status": "denied"}])
+            self.assertEqual(row["permission_denials"], 1)
+            self.assertNotIn("private", json.dumps(row))
+
+    def test_incomplete_tool_telemetry_and_recovery(self):
+        pending = {"kind": "started", "toolName": "Read", "toolCallId": "p"}
+        row = parse_output(
+            "zcode",
+            json.dumps(
+                [{"type": "tool.updated", "payload": pending}, {"type": "result", "response": "A"}]
+            ),
+        )
+        self.assertEqual(row["tool_stats"]["unknown"], 1)
+        self.assertIsNone(row["permission_denials"])
+        self.assertIsNone(row["tool_stats"]["succeeded"])
+        events = [
+            {"type": "tool_call", "callId": "x", "tool": "bash"},
+            {
+                "type": "tool_result",
+                "callId": "x",
+                "status": "completed",
+                "result": "[exit code: 1]",
+            },
+            {"type": "tool_call", "callId": "y", "tool": "bash"},
+            {"type": "tool_result", "callId": "y", "status": "completed", "result": "ok"},
+            {"type": "final", "reason": {"kind": "completed"}, "text": "A"},
+        ]
+        recovered = parse_output("deepseek", "\n".join(map(json.dumps, events)))
+        self.assertEqual(recovered["tool_stats"]["succeeded"], 1)
+        self.assertEqual(recovered["tool_stats"]["failed"], 1)
+        self.assertEqual(recovered["raw_response"], "A")
 
     def test_native_event_decoding(self):
         outputs = {

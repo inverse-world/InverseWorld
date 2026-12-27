@@ -121,6 +121,7 @@ Both routes can incur API charges. Check that your provider supports the require
 | Setup | One attempt per question |
 | --- | --- |
 | [Agent with tools](native/README.md) | `python run.py --model kimi --official --trials 1` |
+| [Claude Code with a selected model](native/README.md) | `python run.py --model glm --harness cc --trials 1` |
 | [Direct Chat Completions](docs/evaluation.md#try-one-api-call) | `python run.py --backend gateway --trials 1` |
 
 In the [main experiment](paper.pdf), each model gets **one attempt per question** in its coding environment. The direct route returns text and cannot run local tools or collect generated files. Record the model, harness and media settings alongside every score.

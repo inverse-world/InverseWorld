@@ -34,10 +34,29 @@ python run.py --model kimi --harness cc --data data/demo --trials 1 --out runs/k
 
 Use `--harness cc` to select Claude Code while retaining the chosen model's reasoning setting. A local adapter translates Messages requests to Chat Completions. The default Antigravity route uses the Gemini API directly. Availability of a model, reasoning level, media type, web search or tool depends on the provider, CLI version and permissions. A requested effort in the result records what the runner asked for.
 
+## Unattended Claude Code runs
+
+Configure dataset access and the selected provider key. For a compatible gateway, set `INVERSEWORLD_BASE_URL` and `INVERSEWORLD_API_KEY` in `.env`. Run one round from the repository root.
+
+```bash
+python run.py --model glm --harness cc --trials 1 --out runs/glm-cc-v21
+```
+
+You can replace `glm` with `kimi`, `qwen`, `minimax`, `deepseek` or `hy4` and choose a corresponding output directory. Omit `--harness cc` for the default CLI. Rerun the same command to skip saved answers. Start a fresh directory for the updated permissions and counting rules.
+
+Each question runs without interactive approvals. On macOS these local CLIs and their child processes run in an OS sandbox. Only the temporary profile and workspace are writable. Outbound connections are limited to the local per-question relay. Claude Code can read, search, edit and run Bash there, including Python scripts, pipes, redirects and FFmpeg for audio and video tasks. Sandbox startup failures stop execution. Optional Docker jobs run in separate non-root containers with different networking. Other local systems retain CLI permission checks and may reject some commands.
+
+## Tool records
+
+Each saved answer in `responses.jsonl` includes `tool_events` and `tool_stats`. Within an answer, repeated messages, starts, results and denials with the same call ID count once. A denial takes precedence over a generic failure. A retry with a new ID counts separately. Tool logs omit raw IDs, arguments and outputs.
+
+- `calls` counts distinct tool invocations. Outcomes are `succeeded`, `failed`, `denied` and `unknown`. The legacy `permission_denials` field mirrors `denied`. API requests and permission checks are separate.
+- Unreliable totals are `null` when IDs or outcomes are missing. Each save updates `tool_summary.json` with totals and `responses_measured` per metric. Report coverage and the `tool_policy` in `config.json` when comparing runs. Missing evidence in historical logs cannot be recovered.
+
 ## Runtime and isolation
 
-- Local execution is the default. The runner looks for an existing CLI or prepares the selected tool and its dependencies in `.harness/`. Claude Code and MiniMax Code on macOS use managed runtimes. First use may require downloads.
-- Native agents may run tools locally. Use trusted data and a dedicated environment without unrelated sensitive files. A temporary working directory alone does not isolate the host. Some media tools use macOS-specific sandboxing, so capabilities differ across systems.
+- Local execution is the default. The runner looks for an existing CLI or prepares the selected tool and its dependencies in `.harness/`. Claude Code and the listed models’ default CLIs on macOS use managed runtimes. First use may require downloads.
+- Native agents may run tools locally. Use trusted data and a dedicated environment without unrelated sensitive files. A temporary working directory alone does not isolate the host.
 - A single question can trigger multiple model calls. Check a small selection before a full run. Use `--concurrency 1` to run serially.
 - Docker is optional. To use a prebuilt image, build the selected stage from this subdirectory and pass `--docker`. Docker runs collect text responses. Use the local CLI for supported file-output tasks.
 

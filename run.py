@@ -31,6 +31,7 @@ from bench.native import Native, image_task, inspect_image
 from bench.options import DEFAULT_DATA, arguments, configure, secret
 from bench.profiles import HARNESSES, MODELS, result_name
 from bench.score import summarize
+from bench.tools import summarize as summarize_tools
 
 _ERROR_LOCK = Lock()
 
@@ -317,6 +318,8 @@ def run_batch(args, cfg, qs, folder):
             )
         responses[qid, n] = row
         write_jsonl(folder / "responses.jsonl", (responses[k] for k in order if k in responses))
+        if cfg.get("tool_policy"):
+            write_json(folder / "tool_summary.json", summarize_tools(responses.values()))
         models = sorted(
             {r["resolved_model"] for r in responses.values() if r.get("resolved_model")}
         )

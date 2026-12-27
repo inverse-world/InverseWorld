@@ -8,6 +8,10 @@ InverseWorld welcomes new ways to infer something hidden from a physical trace. 
 
 **Have a complete problem?** [Start an email](mailto:desp.zcm@sjtu.edu.cn?subject=%5BInverseWorld%5D%20Problem%20submission&body=Problem%20title%20%E2%80%94%20%0A%0AQuestion%20and%20materials%20for%20the%20model%20%E2%80%94%20%0A%0AWhat%20physical%20trace%20could%20reveal%20the%20target%3F%20%E2%80%94%20%0A%0AReference%20answer%20and%20how%20you%20verified%20it%20%28private%29%20%E2%80%94%20%0A%0ASource%20and%20permission%20to%20share%20%E2%80%94%20%0A%0APreferred%20credit%20%28optional%29%20%E2%80%94%20) or write to **desp.zcm@sjtu.edu.cn** with the subject `[InverseWorld] Problem submission`. English and Chinese are both welcome. For large files, share a restricted link with the address above.
 
+### Contributor Credit
+
+We value and recognize the contributions of our community. Contributors whose problems are included in InverseWorld will be credited as **Data Contributors** in the corresponding dataset release.
+
 ### What to send
 
 1. **For the model.** Give the exact question, expected answer format and only the observations needed to attempt it. Check file names, metadata, audio tracks and final frames for accidental answers.
@@ -21,6 +25,10 @@ For changes to the evaluation code or website, [suggest a feature](https://githu
 ## 中文投稿说明
 
 我们欢迎能从间接物理线索中还原隐藏信息的新问题。我们尤其希望题目能让模型自行判断该测量什么、如何利用这些线索。
+
+### 贡献者署名
+
+我们重视并认可社区成员的贡献。如果您的题目被 InverseWorld 收录，您将在相应版本的数据集中以 **Data Contributor（数据贡献者）** 的身份获得署名。
 
 **只有想法也可以参与。** 在 [GitHub 公开讨论](https://github.com/inverse-world/InverseWorld/issues/new?template=problem-idea.yml) 中写下想恢复的目标和能观察到的线索。请勿在公开 Issue 或 PR 里上传正式题目素材、参考答案、个人信息或私密链接。
 

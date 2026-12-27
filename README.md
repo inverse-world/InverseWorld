@@ -71,6 +71,10 @@ A boat has left the frame. Could its wake reveal which way it turned? We welcome
 - **Share an idea** in a [public GitHub issue](https://github.com/inverse-world/InverseWorld/issues/new?template=problem-idea.yml). Describe what the model observes and what it should infer. No recording needed.
 - **Submit a complete problem** privately by email to [desp.zcm@sjtu.edu.cn](mailto:desp.zcm@sjtu.edu.cn?subject=%5BInverseWorld%5D%20Problem%20submission&body=Problem%20title%20%E2%80%94%20%0A%0AQuestion%20and%20materials%20for%20the%20model%20%E2%80%94%20%0A%0AWhat%20physical%20trace%20could%20reveal%20the%20target%3F%20%E2%80%94%20%0A%0AReference%20answer%20and%20how%20you%20verified%20it%20%28private%29%20%E2%80%94%20%0A%0ASource%20and%20permission%20to%20share%20%E2%80%94%20%0A%0APreferred%20credit%20%28optional%29%20%E2%80%94%20). Send the question and observation separately from the answer and verification evidence. Keep answers and raw files out of public issues.
 
+### Contributor Credit
+
+We value and recognize the contributions of our community. Contributors whose problems are included in InverseWorld will be credited as **Data Contributors** in the corresponding dataset release.
+
 [Submission guide and example](CONTRIBUTING.md) · [Browse community ideas](https://github.com/inverse-world/InverseWorld/issues?q=is%3Aissue%20%22Problem%20idea%22%20in%3Atitle)
 
 ## Features and roadmap

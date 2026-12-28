@@ -335,6 +335,9 @@ def summarize(folder, dataset, *, rules_only=False, hf_revision=None):
                     "title": label.get("title"),
                     "files": " | ".join(files),
                     "reference": label.get("answer"),
+                    "reference_states": json.dumps(rule["states"])
+                    if rule.get("states") and not rule.get("video")
+                    else "",
                     "rubric": label.get("rubric"),
                     "rubric_version": rubric_version,
                     "run_name": result_name(cfg),
@@ -378,6 +381,7 @@ def summarize(folder, dataset, *, rules_only=False, hf_revision=None):
             "answer",
             "files",
             "reference",
+            "reference_states",
             "rubric",
             "rubric_version",
             "run_name",

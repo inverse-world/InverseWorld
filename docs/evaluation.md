@@ -126,6 +126,8 @@ If a grading download fails, the raw responses remain saved. Replace `RUN` with 
 python run.py --score runs/RUN --rules-only
 ```
 
+For a model-assisted second pass, follow the [LLM review guide](judge.md) after rule scoring and before importing decisions. The [prompt](judge-prompt.md) requires abstention when supporting evidence is missing.
+
 Automatic scoring ignores prior reviews and annotations. To resolve pending items, copy `pending.csv` to `reviews.csv` on the first review, enter scores from 0 to 1 and preserve earlier decisions on later passes. Run `python run.py --score runs/RUN` without `--rules-only` to apply them. Re-scoring updates the reports and leaves the original responses unchanged.
 
 ## Combine and export

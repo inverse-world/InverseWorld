@@ -140,6 +140,8 @@ The runner saves each answer to `responses.jsonl`. Once **all planned answers** 
 
 Find per-answer scores in `scores.jsonl` and aggregate metrics in `summary.csv`. Check `pending.csv` for unresolved answers before reporting results.
 
+For unresolved submissions, [optional LLM-as-a-judge review](docs/judge.md) uses a [fixed prompt](docs/judge-prompt.md). The guide reports a separate 70-submission follow-up. The default scorer makes no judge calls.
+
 [Re-score saved answers](docs/evaluation.md#review-and-re-score) · [Combine or export runs](docs/evaluation.md#combine-and-export) · [Harness configuration](native/README.md)
 
 ## Citation

@@ -136,6 +136,8 @@ python run.py --backend gateway --check
 
 逐条得分见 `scores.jsonl`，汇总指标见 `summary.csv`。报告成绩前，请检查 `pending.csv` 中是否还有待复核的作答。
 
+规则无法判定时，可用[可选的 LLM 复核流程](docs/judge.zh-CN.md)和[统一的 Judge Prompt](docs/judge-prompt.md)。文档附有针对 70 份历史作答的补充实验。默认评分流程不会调用 Judge。
+
 [复核与重新评分](docs/evaluation.zh-CN.md#复核与重新评分) · [汇总与导出结果](docs/evaluation.zh-CN.md#汇总与导出) · [Harness 配置](native/README.zh-CN.md)
 
 ## 引用

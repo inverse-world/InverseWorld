@@ -126,6 +126,8 @@ python run.py --backend gateway --one-round --out runs/repeated
 python run.py --score runs/RUN --rules-only
 ```
 
+需要模型辅助复核时，在规则评分后、导入复核结果前按 [LLM 复核说明](judge.zh-CN.md)操作。[统一提示词](judge-prompt.md)要求在缺少必要证据时保留空分。
+
 自动评分默认忽略已有复核和补充标注。首次复核时，将 `pending.csv` 复制为 `reviews.csv`，在 `score` 列填写 0 到 1 的分数，后续补充时保留已有记录。运行 `python run.py --score runs/RUN` 即可应用复核结果。重算会更新评分文件，原始作答保持不变。
 
 ## 汇总与导出

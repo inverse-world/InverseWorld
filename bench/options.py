@@ -19,6 +19,56 @@ from .profiles import (
 )
 
 DEFAULT_DATA = Path("data/evaluation")
+DEFAULT_CONCURRENCY = 3
+MAX_CONCURRENCY = 64
+
+
+def typed():
+    """True when a person can answer a prompt. Windows also reports the NUL device as a terminal."""
+    if not sys.stdin.isatty():
+        return False
+    if os.name == "nt":
+        import ctypes
+        import msvcrt
+
+        mode = ctypes.c_uint()
+        try:
+            handle = msvcrt.get_osfhandle(sys.stdin.fileno())
+        except OSError:
+            return False
+        return bool(
+            ctypes.windll.kernel32.GetConsoleMode(ctypes.c_void_p(handle), ctypes.byref(mode))
+        )
+    return True
+
+
+def ask_url(default):
+    """Enter keeps the default. Anything else must be a valid API base URL."""
+    while True:
+        value = input(f"Base URL [Enter = {default}]: ").strip()
+        if not value:
+            return default
+        try:
+            return endpoint(value)
+        except ValueError as exc:
+            print(exc)
+
+
+def ask_count(default=DEFAULT_CONCURRENCY):
+    while True:
+        value = input(f"Concurrent requests [Enter = {default}]: ").strip()
+        if not value:
+            return default
+        if value.isdecimal() and 1 <= int(value) <= MAX_CONCURRENCY:
+            return int(value)
+        print(f"Enter a whole number from 1 to {MAX_CONCURRENCY}.")
+
+
+def resolve_concurrency(parser, args, asking):
+    if args.concurrency is None:
+        args.concurrency = ask_count(DEFAULT_CONCURRENCY) if asking else DEFAULT_CONCURRENCY
+    if not 1 <= args.concurrency <= MAX_CONCURRENCY:
+        parser.error(f"--concurrency must be from 1 to {MAX_CONCURRENCY}")
 
 
 def choose(items, title, default=None):
@@ -72,8 +122,10 @@ def arguments(argv):
     p.add_argument(
         "--concurrency",
         type=int,
-        default=3,
-        help="Simultaneous independent questions per round (default: 3, serial: 1)",
+        help=(
+            "Simultaneous independent questions per round. "
+            f"Asked when omitted; Enter = {DEFAULT_CONCURRENCY}"
+        ),
     )
     p.add_argument(
         "--one-round",
@@ -146,13 +198,13 @@ def arguments(argv):
         return args
     if (
         args.trials < 1
-        or args.concurrency < 1
         or args.retries < 0
         or not 0 < args.fps <= 120
         or (args.timeout is not None and (not math.isfinite(args.timeout) or args.timeout <= 0))
     ):
-        p.error("Check --trials, --concurrency, --retries, --timeout and --fps")
+        p.error("Check --trials, --retries, --timeout and --fps")
     load_env()
+    asking = typed() and not args.check and not args.install_only and not args.list_models
     interactive = False
     if args.list_models:
         if args.backend == "native":
@@ -165,13 +217,7 @@ def arguments(argv):
             args.model = os.getenv("INVERSEWORLD_MODEL") or None
             if args.model:
                 args.backend = "gateway"
-        if (
-            not args.model
-            and args.backend != "gateway"
-            and sys.stdin.isatty()
-            and not args.check
-            and not args.install_only
-        ):
+        if not args.model and args.backend != "gateway" and asking:
             args.model = choose(MODELS, "Select model: ")
             interactive = True
         if not args.model and not args.check:
@@ -193,6 +239,7 @@ def arguments(argv):
         if not route and not args.check:
             p.error("Set INVERSEWORLD_BASE_URL or pass --base-url for the gateway")
         args.base_url = endpoint(route) if route else None
+        resolve_concurrency(p, args, asking)
         return args
 
     if not selected:
@@ -206,17 +253,6 @@ def arguments(argv):
     args.docker = bool(args.docker or args.image)
     if (args.official or selected == "gemini") and args.base_url:
         p.error("Vendor routes do not accept --base-url")
-    route = args.base_url or os.getenv("INVERSEWORLD_BASE_URL")
-    args.official = args.official or selected == "gemini" or not route
-    args.base_url = None if args.official else endpoint(route)
-    if not args.official and not args.model_id:
-        args.model_id = os.getenv(f"INVERSEWORLD_{selected.upper()}_MODEL") or None
-    if args.model_id:
-        other = model_key(args.model_id)
-        if other and other != selected:
-            p.error(f"Use --model {other} to request that model's reasoning settings")
-        if args.model_id.casefold() in (selected, provider.label.casefold()):
-            args.model_id = None
     if args.effort and args.effort != provider.max_effort:
         p.error(
             f"{provider.label} uses {provider.max_effort}. Omit --effort to set it automatically."
@@ -237,6 +273,28 @@ def arguments(argv):
             p.error(
                 f"{provider.label} supports only " + " or ".join(h.label for h in choices.values())
             )
+    forced_official = args.official or selected == "gemini"
+    route = args.base_url or os.getenv("INVERSEWORLD_BASE_URL")
+    if asking and not forced_official and not args.base_url:
+        chosen = ask_url(route or provider.official_base)
+        if chosen == provider.official_base:
+            args.official = True
+            args.base_url = None
+        else:
+            args.official = False
+            args.base_url = chosen
+    else:
+        args.official = forced_official or not route
+        args.base_url = None if args.official else endpoint(route)
+    if not args.official and not args.model_id:
+        args.model_id = os.getenv(f"INVERSEWORLD_{selected.upper()}_MODEL") or None
+    if args.model_id:
+        other = model_key(args.model_id)
+        if other and other != selected:
+            p.error(f"Use --model {other} to request that model's reasoning settings")
+        if args.model_id.casefold() in (selected, provider.label.casefold()):
+            args.model_id = None
+    resolve_concurrency(p, args, asking)
     return args
 
 

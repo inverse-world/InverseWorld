@@ -148,20 +148,18 @@ def setup(spec, home, cwd, *, confined=False):
             "stream-json",
             "--verbose",
             "--no-session-persistence",
-            "--bare",
+            # --bare exposes only Bash/Edit/Read; keep a clean profile but full tools.
+            "--safe-mode",
             "--strict-mcp-config",
+            # Unattended runs need every tool allowed; only interactive prompts stay blocked.
             "--permission-mode",
-            "dontAsk" if confined else "acceptEdits",
+            "bypassPermissions",
             "--disallowedTools",
             "AskUserQuestion",
             "EnterPlanMode",
             "ExitPlanMode",
         ]
         argv.extend(["--effort", effort])
-        if confined:
-            # Only pre-authorize local analysis inside an isolated job. Compound
-            # commands, here-documents and redirects need the whole Bash tool.
-            argv.extend(["--allowedTools", "Read", "Glob", "Grep", "Bash", "Write", "Edit"])
         stdin = prompt
     elif name == "antigravity":
         env["GEMINI_API_KEY"] = key

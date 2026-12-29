@@ -18,6 +18,8 @@ Use a profile when the model should work through a CLI and its tools. Each quest
 
 Use `--official` for the configured vendor endpoint. Without that flag, a configured `INVERSEWORLD_BASE_URL` selects your gateway and `INVERSEWORLD_API_KEY`. With no gateway URL the vendor route is the default. Gemini always uses its vendor API.
 
+Run `python run.py` in a terminal to select a model, client, API base URL and concurrency in the setup menu. Enter keeps the configured route and key source. Kimi defaults to `https://api.moonshot.cn/v1`. For Kimi Coding, set `INVERSEWORLD_BASE_URL=https://api.kimi.com/coding/v1` and use `INVERSEWORLD_API_KEY`. Supplying `--model` skips the setup menu. Concurrency defaults to 3 and accepts values from 1 to 64.
+
 Check [profiles.py](../bench/profiles.py) for the configured model IDs and regional endpoints. For example, the DeepSeek vendor route uses the `deepseek-flash` alias. Pass `--model-id` for the exact model snapshot your service exposes. Inspect the returned model IDs before combining results.
 
 ```bash

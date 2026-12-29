@@ -25,7 +25,7 @@ MAX_CONCURRENCY = 64
 
 def typed():
     """True when a person can answer a prompt. Windows also reports the NUL device as a terminal."""
-    if not sys.stdin.isatty():
+    if sys.stdin is None or not sys.stdin.isatty():
         return False
     if os.name == "nt":
         import ctypes
@@ -124,7 +124,7 @@ def arguments(argv):
         type=int,
         help=(
             "Simultaneous independent questions per round. "
-            f"Asked when omitted; Enter = {DEFAULT_CONCURRENCY}"
+            f"Prompted in the setup menu only (default {DEFAULT_CONCURRENCY})."
         ),
     )
     p.add_argument(
@@ -239,7 +239,7 @@ def arguments(argv):
         if not route and not args.check:
             p.error("Set INVERSEWORLD_BASE_URL or pass --base-url for the gateway")
         args.base_url = endpoint(route) if route else None
-        resolve_concurrency(p, args, asking)
+        resolve_concurrency(p, args, interactive)
         return args
 
     if not selected:
@@ -275,17 +275,14 @@ def arguments(argv):
             )
     forced_official = args.official or selected == "gemini"
     route = args.base_url or os.getenv("INVERSEWORLD_BASE_URL")
-    if asking and not forced_official and not args.base_url:
-        chosen = ask_url(route or provider.official_base)
-        if chosen == provider.official_base:
-            args.official = True
-            args.base_url = None
-        else:
-            args.official = False
-            args.base_url = chosen
-    else:
-        args.official = forced_official or not route
-        args.base_url = None if args.official else endpoint(route)
+    if interactive and not forced_official and not args.base_url:
+        # Validate before displaying a configured URL. Enter preserves its key source.
+        default_url = endpoint(route) if route else provider.official_base
+        chosen = ask_url(default_url)
+        if chosen != default_url:
+            route = None if chosen == provider.official_base else chosen
+    args.official = forced_official or not route
+    args.base_url = None if args.official else endpoint(route)
     if not args.official and not args.model_id:
         args.model_id = os.getenv(f"INVERSEWORLD_{selected.upper()}_MODEL") or None
     if args.model_id:
@@ -294,7 +291,7 @@ def arguments(argv):
             p.error(f"Use --model {other} to request that model's reasoning settings")
         if args.model_id.casefold() in (selected, provider.label.casefold()):
             args.model_id = None
-    resolve_concurrency(p, args, asking)
+    resolve_concurrency(p, args, interactive)
     return args
 
 

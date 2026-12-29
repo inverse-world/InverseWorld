@@ -36,7 +36,7 @@ MODELS = {
         "kimi",
         "max",
         "KIMI_MODEL_API_KEY",
-        "https://api.kimi.com/coding/v1",
+        "https://api.moonshot.cn/v1",
     ),
     "qwen": Model(
         "Qwen4-Max",

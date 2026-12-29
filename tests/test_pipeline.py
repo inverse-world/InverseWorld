@@ -284,6 +284,22 @@ print(json.dumps({'type':'final','text':'sound','reason':{'kind':'completed'}}))
             self.assertEqual(other["run_name"], "Qwen4-Max + Claude Code")
             self.assertNotEqual(run.output_folder(default), run.output_folder(other))
 
+    def test_claude_preapproves_shell_only_when_confined(self):
+        spec = {
+            "name": "claude",
+            "key": "test-relay",
+            "base": "http://127.0.0.1:8000/v1",
+            "model": "glm-5.4",
+            "effort": "max",
+            "prompt": "Test",
+            "files": [],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            for confined, mode in [(False, "acceptEdits"), (True, "dontAsk")]:
+                _, _, argv, _ = setup(spec, Path(tmp), Path(tmp), confined=confined)
+                self.assertEqual(argv[argv.index("--permission-mode") + 1], mode)
+                self.assertEqual("Bash" in argv, confined)
+
     def test_rubrics(self):
         rule = {
             "type": "json_fields",

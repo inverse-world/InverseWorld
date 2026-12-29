@@ -49,6 +49,41 @@ class TestAPI(unittest.TestCase):
                 self.assertEqual(secret(args), expected)
                 self.assertNotIn(expected, json.dumps(configure(args)))
 
+    def test_setup_rejects_invalid_default_before_display(self):
+        env = {"INVERSEWORLD_BASE_URL": "http://gateway.example/v1"}
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch("bench.options.load_env"),
+            patch("bench.options.typed", return_value=True),
+            patch("builtins.input", side_effect=["kimi", "", ""]) as prompt,
+        ):
+            with self.assertRaisesRegex(ValueError, "HTTPS"):
+                arguments(["--harness", "cc"])
+            self.assertEqual(prompt.call_count, 1)  # Only the model menu.
+
+    def test_kimi_setup_preserves_route_and_key_on_enter(self):
+        env = {"INVERSEWORLD_API_KEY": "test-gateway", "KIMI_MODEL_API_KEY": "test-vendor"}
+        vendor = "https://api.moonshot.cn/v1"
+        for base, key in [
+            ("", "test-vendor"),
+            (vendor, "test-gateway"),
+            ("https://api.kimi.com/coding/v1", "test-gateway"),
+        ]:
+            with (
+                self.subTest(base=base),
+                patch.dict(os.environ, dict(env, INVERSEWORLD_BASE_URL=base), clear=True),
+                patch("bench.options.load_env"),
+                patch("bench.options.typed", return_value=True),
+                patch("builtins.input", side_effect=["kimi", "", "4"]),
+            ):
+                menu = arguments(["--harness", "cc"])
+                self.assertEqual(menu.concurrency, 4)
+                direct = arguments(["--model", "kimi", "--harness", "cc"])
+                self.assertEqual(direct.concurrency, 3)
+                for args in (menu, direct):
+                    self.assertEqual(configure(args)["platform"], base or vendor)
+                    self.assertEqual(secret(args), key)
+
     def test_first_run_downloads_inputs_once_and_resumes_offline(self):
         with tempfile.TemporaryDirectory() as directory:
             old = Path.cwd()

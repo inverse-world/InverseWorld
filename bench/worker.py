@@ -148,7 +148,7 @@ def setup(spec, home, cwd, *, confined=False):
             "stream-json",
             "--verbose",
             "--no-session-persistence",
-            "--bare",
+            "--safe-mode" if confined else "--bare",
             "--strict-mcp-config",
             "--permission-mode",
             "dontAsk" if confined else "acceptEdits",

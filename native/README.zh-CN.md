@@ -18,6 +18,8 @@
 
 使用 `--official` 可指定厂商官方 API。省略该参数时，如果设置了 `INVERSEWORLD_BASE_URL`，程序会使用该网关及 `INVERSEWORLD_API_KEY`。如果没有设置网关地址，程序默认使用厂商接口。Gemini 始终使用官方 API。
 
+在终端运行 `python run.py` 可通过菜单选择模型、客户端、接口地址和并发数。在地址提示处按回车会保留当前接口和密钥来源。Kimi 默认使用 `https://api.moonshot.cn/v1`。如需使用 Kimi Coding，可设置 `INVERSEWORLD_BASE_URL=https://api.kimi.com/coding/v1`，并将密钥填入 `INVERSEWORLD_API_KEY`。指定 `--model` 会跳过设置菜单。并发数默认为 3，可设置为 1 至 64。
+
 [profiles.py](../bench/profiles.py) 列出了内置的模型 ID 和各地区接口地址。例如，DeepSeek 官方接口默认使用 `deepseek-flash` 别名。若需指定模型版本，可用 `--model-id` 传入服务商提供的准确 ID。合并评测结果前，请核对服务商实际返回的模型 ID。
 
 在仓库根目录执行以下命令。试跑命令使用[快速开始](../README.zh-CN.md#快速开始)中生成的合成示例。
